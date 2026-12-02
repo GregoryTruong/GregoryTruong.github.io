@@ -1210,8 +1210,8 @@ footer { position: relative; z-index: 2; text-align: center; padding: 0 16px 36v
     vg.addColorStop(0, 'rgba(0,0,0,0)'); vg.addColorStop(.6, 'rgba(0,0,0,.35)'); vg.addColorStop(1, 'rgba(0,0,0,1)');
     c.globalCompositeOperation = 'destination-in'; c.fillStyle = vg; c.fillRect(0, 0, W, lpCv.height);
     // the same colours mirrored in the wet road: strongest near the horizon, fading toward the car
-    rdCv.width = Math.max(1, Math.round(W * 1.4)); rdCv.height = Math.max(1, Math.round((H - horizon) * .45)); // drawn 1:1 and only near the horizon, a full-screen blit every frame is slow
-    const d = rdCv.getContext('2d'), rh = d.createLinearGradient(W * .2, 0, W * 1.2, 0);
+    rdCv.width = Math.max(1, Math.round(W)); rdCv.height = Math.max(1, Math.round((H - horizon) * .45)); // drawn 1:1 and only near the horizon, a full-screen blit every frame is slow
+    const d = rdCv.getContext('2d'), rh = d.createLinearGradient(0, 0, W, 0);
     rh.addColorStop(0, 'rgba(47,227,255,.16)'); rh.addColorStop(.38, 'rgba(47,227,255,.05)'); rh.addColorStop(.5, 'rgba(255,59,48,.05)');
     rh.addColorStop(.62, 'rgba(255,61,139,.06)'); rh.addColorStop(1, 'rgba(255,61,139,.18)');
     d.fillStyle = rh; d.fillRect(0, 0, rdCv.width, rdCv.height);
@@ -1260,7 +1260,7 @@ footer { position: relative; z-index: 2; text-align: center; padding: 0 16px 36v
     const lit = []; for (let i = 0; i < cols * rows; i++) lit.push(Math.random() < .24 ? (Math.random() < .5 ? 0 : Math.random() < .45 ? 3 : Math.random() < .7 ? 1 : 2) : -1);
     const stains = []; for (let i = 0; i < 3; i++) if (Math.random() < .6) stains.push({ z: rnd(0, depth - 1), w: rnd(.3, 1.2), top: rnd(h * .4, h) });
     const b = { side, z, depth, h, x: side * off, cols, rows, lit, stains, shade: rnd(.75, 1.2), shop: Math.random() < .6 ? { a: rnd(0, depth * .4), b: rnd(depth * .5, depth), c: Math.random() < .7 ? '#ffbf7a' : pick(NEONS) } : null };
-    if (Math.random() < .8) { const word = pick(CN); b.blade = { word, color: pick(NEONS), zOff: rnd(.6, depth * .5), y0: rnd(4, 14), flick: 0, big: Math.random() < .35 }; }
+    if (Math.random() < .8) { const word = pick(CN); b.blade = { word, n: [...word].length, color: pick(NEONS), zOff: rnd(.6, depth * .5), y0: rnd(4, 14), flick: 0, big: Math.random() < .35 }; }
     if (Math.random() < .5) b.board = { text: pick(EN), color: pick(NEONS), y0: rnd(h * .35, h * .75) };
     b.tint = b.blade ? b.blade.color : b.board ? b.board.color : pick(NEONS);
     return b;
@@ -1495,7 +1495,7 @@ footer { position: relative; z-index: 2; text-align: center; padding: 0 16px 36v
       for (const cx of [-.16, .16]) quad([P(cx - .05, 0, prevZ), P(cx - .05, 0, z), P(cx + .05, 0, z), P(cx + .05, 0, prevZ)]);
       prevZ = z;
     }
-    if (plaza.end < 30) { g.save(); g.globalCompositeOperation = 'lighter'; g.globalAlpha = Math.min(1, (30 - plaza.end) / 30); g.drawImage(rdCv, -W * .2, horizon); g.restore(); } // city colour on the wet asphalt
+    if (plaza.end < 30) { g.save(); g.globalCompositeOperation = 'lighter'; g.globalAlpha = Math.min(1, (30 - plaza.end) / 30); g.drawImage(rdCv, 0, horizon); g.restore(); } // city colour on the wet asphalt
 
     // advance objects
     blds.forEach(b => b.z -= dz); plaza.end -= dz;
@@ -1596,10 +1596,11 @@ footer { position: relative; z-index: 2; text-align: center; padding: 0 16px 36v
     if (b.blade && wa0 > .06) {
       const bl = b.blade, zs = b.z + bl.zOff;
       if (zs > NEAR + .4) {
-        const yc = bl.y0 + [...bl.word].length * .85 * (bl.big ? 1.6 : 1), c0 = P(b.x, yc, zs), rad = Math.abs(P(b.x, yc + 6, zs)[1] - c0[1]);
-        if (rad > 2) {
+        const yc = bl.y0 + bl.n * .85 * (bl.big ? 1.6 : 1), c0 = P(b.x, yc, zs), rad = Math.abs(P(b.x, yc + 6, zs)[1] - c0[1]);
+        const fade = Math.min(1, Math.max(0, (H * .6 - rad) / (H * .3))) * (bl.flick > 0 ? .4 : 1); // huge near walls cost a full-screen fill each frame, so the wash fades out as they pass
+        if (rad > 2 && fade > 0) {
           const wg = g.createRadialGradient(c0[0], c0[1], 0, c0[0], c0[1], rad);
-          wg.addColorStop(0, hexA(bl.color, .3 * wa0)); wg.addColorStop(.4, hexA(bl.color, .08 * wa0)); wg.addColorStop(1, hexA(bl.color, 0));
+          wg.addColorStop(0, hexA(bl.color, .3 * wa0 * fade)); wg.addColorStop(.4, hexA(bl.color, .08 * wa0 * fade)); wg.addColorStop(1, hexA(bl.color, 0));
           g.save(); g.beginPath(); const q = [P(face, 0, z1), P(face, b.h, z1), P(face, b.h, z2), P(face, 0, z2)];
           g.moveTo(q[0][0], q[0][1]); q.slice(1).forEach(p => g.lineTo(p[0], p[1])); g.closePath(); g.clip();
           g.globalCompositeOperation = 'lighter'; g.fillStyle = wg; g.fillRect(c0[0] - rad, c0[1] - rad, rad * 2, rad * 2); g.restore();
