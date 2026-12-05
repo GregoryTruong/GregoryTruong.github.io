@@ -1,0 +1,481 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="description" content="Projects by Gregory Truong, a math student at the University of Waterloo: a used-car depreciation model, a stock grading web app, and a hand-drawn canvas website. Each one has a demo.">
+<meta property="og:title" content="Projects · Gregory Truong">
+<meta property="og:description" content="A used-car depreciation model, a stock report card app and a night drive through Saigon. Each one has a demo you can try.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://gregorytruong.com/projects/">
+<meta property="og:image" content="https://gregorytruong.com/og-image.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="../favicon.svg" type="image/svg+xml">
+<title>Projects · Gregory Truong</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Michroma&family=Barlow:wght@400;500;600;700&family=Barlow+Condensed:wght@600;700&family=JetBrains+Mono:wght@400;600&display=swap">
+<style>
+/* Same parts bin as the drive: graphite night, one sodium-amber accent, highway-sign green for headers, square corners, flat. */
+:root {
+  --night: #0a0c0f; --panel: #101215; --panel2: #0d0f12;
+  --ink: #e8e4dc; --soft: #c9c5bd; --fog: #8f9297;
+  --amber: #d6a15c; --sign: #123527; --line: rgba(232, 228, 220, 0.12);
+  --f-display: "Michroma", "Eurostile", "Arial Black", sans-serif;
+  --f-body: "Barlow", "Segoe UI", system-ui, sans-serif;
+  --f-cond: "Barlow Condensed", "Arial Narrow", sans-serif;
+  --f-mono: "JetBrains Mono", ui-monospace, Menlo, monospace;
+  color-scheme: dark;
+}
+* { box-sizing: border-box; }
+html { scroll-behavior: smooth; scroll-padding-top: 72px; }
+@media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
+html, body { margin: 0; background: var(--night); color: var(--ink); }
+body { font-family: var(--f-body); font-size: 17px; line-height: 1.6; }
+img { max-width: 100%; height: auto; display: block; }
+a { color: var(--amber); text-underline-offset: 3px; }
+:focus-visible { outline: 2px solid var(--amber); outline-offset: 3px; }
+p { margin: 0; color: var(--soft); max-width: 66ch; }
+h1, h2 { font-family: var(--f-display); font-weight: 400; letter-spacing: .03em; margin: 0; text-wrap: balance; }
+h3 { font: 700 13px/1.2 var(--f-cond); letter-spacing: .1em; text-transform: uppercase; color: var(--fog); margin: 0 0 8px; }
+.wrap { width: min(1120px, 100% - 40px); margin-inline: auto; }
+.skip { position: absolute; left: -999px; } .skip:focus { left: 12px; top: 12px; z-index: 20; background: var(--amber); color: #15120d; padding: 8px 12px; }
+
+/* top bar */
+.top { position: sticky; top: 0; z-index: 10; background: rgba(10, 12, 15, .96); border-bottom: 1px solid var(--line); }
+.top .wrap { display: flex; align-items: center; justify-content: space-between; gap: 16px; height: 60px; }
+.badge { font-family: var(--f-display); font-size: 13px; letter-spacing: .18em; color: var(--ink); text-decoration: none; white-space: nowrap; }
+.top nav { display: flex; align-items: center; gap: 22px; }
+.top nav a { font: 600 14px/1 var(--f-body); color: var(--soft); text-decoration: none; }
+.top nav a[aria-current] { color: var(--ink); text-decoration: underline; text-decoration-color: var(--amber); text-underline-offset: 6px; }
+.top nav a:hover { color: var(--ink); }
+.top nav .drive { white-space: nowrap; border: 1px solid var(--line); padding: 9px 12px; border-radius: 3px; font: 500 12px/1 var(--f-mono); letter-spacing: .08em; text-transform: uppercase; color: var(--amber); }
+@media (max-width: 620px) { .top nav { gap: 14px; } .top nav .hide-sm { display: none; } }
+@media (max-width: 420px) { .wrap { width: calc(100% - 32px); } .badge { font-size: 12px; letter-spacing: .1em; } .top nav { gap: 12px; } .top nav .drive { padding: 8px; letter-spacing: .04em; } .hide-xs { display: none; } }
+
+/* buttons */
+.btn { font: 600 14px/1 var(--f-body); letter-spacing: .02em; padding: 13px 20px; border-radius: 3px; cursor: pointer; border: 1px solid var(--amber); background: var(--amber); color: #15120d; text-decoration: none; display: inline-flex; align-items: center; }
+.btn:hover { background: #e2b273; }
+.btn.ghost { background: transparent; border-color: var(--line); color: var(--ink); }
+.btn.ghost:hover { border-color: var(--fog); background: transparent; }
+.links { display: flex; flex-wrap: wrap; gap: 10px; }
+
+/* intro */
+.intro { padding: 72px 0 40px; display: grid; gap: 18px; }
+.eyebrow { font: 600 13px/1.2 var(--f-cond); letter-spacing: .08em; text-transform: uppercase; color: var(--fog); }
+.intro h1 { font-size: clamp(30px, 5vw, 52px); line-height: 1.1; }
+.intro p { font-size: clamp(17px, 1.8vw, 19px); }
+.intro .now { font-size: 15px; color: var(--fog); }
+
+/* project index: a plain list, one row per project */
+.index { list-style: none; margin: 8px 0 0; padding: 0; border-top: 1px solid var(--line); }
+.index li { display: grid; grid-template-columns: 44px minmax(0, 15em) minmax(0, 1fr) 11.5em; gap: 8px 24px; align-items: baseline; padding: 18px 0; border-bottom: 1px solid var(--line); }
+.index .n { font: 500 13px/1 var(--f-mono); color: var(--fog); }
+.index .name { font: 700 19px/1.3 var(--f-body); color: var(--ink); text-decoration: none; }
+.index .name:hover { text-decoration: underline; text-decoration-color: var(--amber); }
+.index .what { color: var(--soft); font-size: 16px; }
+.index .tech { display: block; font: 400 12.5px/1.5 var(--f-mono); color: var(--fog); margin-top: 4px; }
+.index .go { display: flex; justify-content: flex-end; gap: 16px; font-weight: 600; font-size: 15px; white-space: nowrap; }
+@media (max-width: 820px) {
+  .index li { grid-template-columns: 32px minmax(0, 1fr); }
+  .index .what, .index .go { grid-column: 2; }
+  .index .go { justify-content: flex-start; }
+}
+
+/* project sections */
+.project { padding: 64px 0 24px; display: grid; gap: 26px; border-top: 1px solid var(--line); margin-top: 48px; }
+.intro + .project { border-top: 0; margin-top: 0; padding-top: 32px; }
+.sign { justify-self: start; display: inline-grid; grid-template-columns: auto auto; align-items: center; gap: 2px 18px; background: var(--sign); color: #f2efe8; border: 2px solid #e8e4dc; outline: 3px solid var(--sign); border-radius: 4px; padding: 8px 16px 10px; margin: 3px; }
+.sign .exit { grid-column: 1; font: 600 12px/1 var(--f-cond); letter-spacing: .14em; text-transform: uppercase; opacity: .85; }
+.sign .to { grid-column: 1; font: 600 clamp(20px, 2.8vw, 27px)/1.1 var(--f-cond); }
+.sign .vn { grid-column: 2; grid-row: 1 / span 2; align-self: end; font: 600 clamp(15px, 1.9vw, 19px)/1.1 var(--f-cond); opacity: .8; padding-left: 14px; border-left: 1px solid rgba(242,239,232,.35); }
+.project h2 { font-size: clamp(22px, 3.2vw, 32px); line-height: 1.25; }
+.lede { font-size: clamp(17px, 1.8vw, 19px); color: var(--ink); }
+
+.stats { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); border: 1px solid var(--line); border-radius: 4px; }
+.stat { padding: 14px 16px; border-left: 1px solid var(--line); }
+.stat:first-child { border-left: 0; }
+.stat b { display: block; font: 600 22px/1.2 var(--f-mono); color: var(--ink); }
+.stat span { font-size: 14px; color: var(--fog); line-height: 1.4; display: block; margin-top: 4px; }
+@media (max-width: 720px) { .stats { grid-template-columns: repeat(2, minmax(0, 1fr)); } .stat:nth-child(3) { border-left: 0; } .stat:nth-child(n+3) { border-top: 1px solid var(--line); } }
+
+/* write-up + spec sheet */
+.body { display: grid; grid-template-columns: minmax(0, 1.6fr) minmax(260px, 1fr); gap: 40px; align-items: start; }
+@media (max-width: 880px) { .body { grid-template-columns: minmax(0, 1fr); gap: 30px; } }
+.copy { display: grid; gap: 26px; }
+.copy ul { margin: 0; padding-left: 20px; color: var(--soft); display: grid; gap: 8px; max-width: 66ch; }
+.copy li::marker { color: var(--amber); }
+.spec { border: 1px solid var(--line); border-radius: 4px; background: var(--panel2); }
+.spec h3 { padding: 14px 18px 12px; margin: 0; border-bottom: 1px solid var(--line); color: var(--ink); }
+.spec dl { margin: 0; }
+.spec dl div { display: grid; grid-template-columns: 104px minmax(0, 1fr); gap: 12px; padding: 11px 18px; border-bottom: 1px solid var(--line); }
+.spec dl div:last-child { border-bottom: 0; }
+.spec dt { font: 600 13px/1.5 var(--f-cond); letter-spacing: .06em; text-transform: uppercase; color: var(--fog); }
+.spec dd { margin: 0; font-size: 15px; line-height: 1.5; color: var(--ink); overflow-wrap: anywhere; }
+.spec .links { padding: 14px 18px 18px; border-top: 1px solid var(--line); }
+
+/* demo frame */
+.demo { border: 1px solid var(--line); border-radius: 4px; background: var(--panel); }
+.demo-head { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 10px 20px; padding: 12px 18px; border-bottom: 1px solid var(--line); }
+.demo-head .eyebrow { color: var(--amber); }
+.demo-head small { font: 400 12.5px/1.4 var(--f-mono); color: var(--fog); }
+.demo-foot { padding: 12px 18px; border-top: 1px solid var(--line); font-size: 14px; color: var(--fog); display: flex; flex-wrap: wrap; gap: 12px 20px; align-items: center; justify-content: space-between; }
+.demo-foot p { color: var(--fog); font-size: 14px; }
+
+/* car demo */
+.cardemo { display: grid; grid-template-columns: minmax(0, 1.55fr) minmax(240px, 1fr); }
+@media (max-width: 820px) { .cardemo { grid-template-columns: minmax(0, 1fr); } }
+.chartbox { padding: 18px 18px 10px; border-right: 1px solid var(--line); min-width: 0; }
+@media (max-width: 820px) { .chartbox { border-right: 0; border-bottom: 1px solid var(--line); } }
+.pick { display: grid; gap: 6px; margin-bottom: 14px; }
+.pick label { font: 600 13px/1.2 var(--f-cond); letter-spacing: .06em; text-transform: uppercase; color: var(--fog); }
+select { font: 500 16px/1.2 var(--f-body); color: var(--ink); background: var(--night); border: 1px solid var(--line); border-radius: 3px; padding: 10px 12px; width: 100%; max-width: 360px; }
+select:focus-visible { outline: 2px solid var(--amber); outline-offset: 2px; }
+#curve { width: 100%; height: auto; display: block; }
+#curve text { font-family: var(--f-mono); font-size: 11px; fill: var(--fog); }
+#curve .grid { stroke: rgba(232,228,220,.08); }
+#curve .line { fill: none; stroke: var(--amber); stroke-width: 2.5; stroke-linejoin: round; }
+#curve .pt { fill: var(--night); stroke: var(--amber); stroke-width: 1.5; }
+#curve .spot { fill: #e8e4dc; stroke: none; }
+#curve .spotline { stroke: #e8e4dc; stroke-dasharray: 3 4; opacity: .5; }
+#curve .spotlabel { fill: var(--ink); font-size: 12px; }
+.readout { display: grid; align-content: start; }
+.readout > div { padding: 14px 18px; border-bottom: 1px solid var(--line); }
+.readout > div:last-child { border-bottom: 0; }
+.readout .k { font: 600 13px/1.2 var(--f-cond); letter-spacing: .06em; text-transform: uppercase; color: var(--fog); }
+.readout .v { font: 600 22px/1.3 var(--f-mono); color: var(--ink); margin-top: 4px; }
+.readout .v small { font-size: 13px; color: var(--fog); font-weight: 400; }
+.bars { display: grid; gap: 8px; margin-top: 10px; }
+.bars div { display: grid; grid-template-columns: 112px minmax(0, 1fr); align-items: center; gap: 10px; font-size: 14px; color: var(--soft); }
+.bars i { display: block; height: 10px; border-radius: 2px; }
+.bars .bn i { background: #6f7176; } .bars .bs i { background: var(--amber); }
+.bars em { font: 600 13px/1 var(--f-mono); font-style: normal; color: var(--ink); display: block; margin-top: 4px; }
+.save { color: var(--amber) !important; }
+
+/* stock embed */
+.embed { position: relative; background: #f1efe7; }
+.embed img { width: 100%; }
+.embed iframe { width: 100%; height: min(720px, 78vh); border: 0; display: block; background: #f1efe7; opacity: 0; transition: opacity .4s; }
+.embed iframe.ready { opacity: 1; }
+.skel { position: absolute; inset: 0; padding: 28px 24px; display: grid; align-content: start; gap: 14px; background: #f1efe7; }
+.skel span { display: block; height: 14px; border-radius: 3px; background: #e2dfd5; animation: skel 1.4s ease-in-out infinite; }
+.skel span:nth-child(1) { width: 46%; height: 28px; } .skel span:nth-child(2) { width: 30%; }
+.skel span:nth-child(3) { width: 100%; height: 40px; } .skel span:nth-child(4) { width: 100%; height: 160px; }
+.skel p { margin: 6px 0 0; font-size: 14px; color: #5b5a55; }
+@keyframes skel { 50% { opacity: .45; } }
+@media (prefers-reduced-motion: reduce) { .skel span { animation: none; } }
+
+/* site shots */
+.shots { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 1px; background: var(--line); }
+.shots figure { margin: 0; background: var(--panel); }
+.shots figcaption { padding: 10px 18px; font-size: 14px; color: var(--fog); }
+@media (max-width: 720px) { .shots { grid-template-columns: minmax(0, 1fr); } }
+
+/* contact */
+.contact { margin-top: 72px; padding: 56px 0 64px; border-top: 1px solid var(--line); display: grid; gap: 18px; }
+.contact h2 { font-size: clamp(22px, 3vw, 30px); }
+.mail { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 16px; }
+.mail span { font: 600 18px/1.2 var(--f-mono); color: var(--ink); }
+footer { border-top: 1px solid var(--line); padding: 22px 0 40px; font-size: 14px; color: var(--fog); }
+footer .wrap { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 10px; }
+</style>
+</head>
+<body>
+<a class="skip" href="#work">Skip to projects</a>
+<header class="top">
+  <div class="wrap">
+    <a class="badge" href="../">G · TRUONG</a>
+    <nav aria-label="Site">
+      <a href="./" aria-current="page">Projects</a>
+      <a href="../resume.pdf" target="_blank" rel="noopener">Resume</a>
+      <a class="hide-sm" href="#contact">Contact</a>
+      <a class="drive" href="../"><span class="hide-xs">Take the </span>drive</a>
+    </nav>
+  </div>
+</header>
+
+<main id="work">
+  <section class="wrap intro" aria-labelledby="title">
+    <span class="eyebrow">Gregory Truong · Math at the University of Waterloo</span>
+    <h1 id="title">Projects</h1>
+    <p>I'm Greg. I build things when I have a question about money or cars and can't find a straight answer. Each project below has a demo you can try on this page, plus what it does, why I made it and what it's built with.</p>
+    <p class="now">Incoming QA Analyst co-op at the Ontario Public Service, January to August 2027.</p>
+
+    <ol class="index">
+      <li>
+        <span class="n">01</span>
+        <a class="name" href="#car">Car Depreciation Analyzer</a>
+        <span class="what">A machine learning model that finds the cheapest age to buy a used car.<span class="tech">Python · scikit-learn · pandas · matplotlib</span></span>
+        <span class="go"><a href="#car">Try it</a><a href="https://github.com/GregoryTruong/car-depreciation" target="_blank" rel="noopener">Code</a></span>
+      </li>
+      <li>
+        <span class="n">02</span>
+        <a class="name" href="#stock">Stock Report Card</a>
+        <span class="what">A web app that grades any stock A to F and explains every grade.<span class="tech">Python · Streamlit · pandas · Plotly · yfinance</span></span>
+        <span class="go"><a href="#stock">Try it</a><a href="https://github.com/GregoryTruong/stock-report-card" target="_blank" rel="noopener">Code</a></span>
+      </li>
+      <li>
+        <span class="n">03</span>
+        <a class="name" href="#site">Night drive (this website)</a>
+        <span class="what">A drive through Saigon at night, drawn from scratch on a canvas with no 3D engine.<span class="tech">JavaScript · Canvas 2D · Web Audio API</span></span>
+        <span class="go"><a href="../">Take the drive</a><a href="https://github.com/GregoryTruong/GregoryTruong.github.io" target="_blank" rel="noopener">Code</a></span>
+      </li>
+    </ol>
+  </section>
+
+  <!-- 01 car -->
+  <section class="wrap project" id="car" aria-labelledby="car-h">
+    <div class="sign"><span class="exit">Project 01</span><span class="to">Car Depreciation Analyzer</span><span class="vn">Ô tô</span></div>
+    <h2 id="car-h">When is the cheapest time to buy a used car?</h2>
+    <p class="lede">A gradient boosting model trained on 16,469 used-car listings. It predicts what a car is worth at every age, then finds the age where it stops losing value so fast.</p>
+
+    <div class="demo">
+      <div class="demo-head"><span class="eyebrow">Try it</span><small>Real output from the trained model</small></div>
+      <div class="cardemo">
+        <div class="chartbox">
+          <div class="pick">
+            <label for="carPick">Pick a car</label>
+            <select id="carPick"></select>
+          </div>
+          <svg id="curve" viewBox="0 0 560 300" role="img" aria-labelledby="curveDesc"><desc id="curveDesc">Predicted value by age</desc></svg>
+        </div>
+        <div class="readout" aria-live="polite">
+          <div><span class="k">New price</span><div class="v" id="rNew">-</div></div>
+          <div><span class="k">Best age to buy</span><div class="v" id="rSpot">-</div></div>
+          <div>
+            <span class="k">Value lost per year, kept 3 years</span>
+            <div class="bars">
+              <div class="bn"><span>Bought new</span><span><i id="bNew"></i><em id="rCostNew">-</em></span></div>
+              <div class="bs"><span id="lSpot">At the sweet spot</span><span><i id="bSpot"></i><em id="rCostSpot">-</em></span></div>
+            </div>
+          </div>
+          <div><span class="k">Saves you</span><div class="v save" id="rSave">-</div></div>
+        </div>
+      </div>
+      <div class="demo-foot"><p id="carNote">Most common trim, driven the typical 10,293 miles a year.</p><p>Exported from <code>src/predict.py</code> for the most-listed models plus two EVs.</p></div>
+    </div>
+
+    <div class="stats">
+      <div class="stat"><b>16,469</b><span>listings cleaned and merged</span></div>
+      <div class="stat"><b>5.6%</b><span>median error on 3,294 unseen cars</span></div>
+      <div class="stat"><b>R² 0.93</b><span>vs. 0.89 for linear regression</span></div>
+      <div class="stat"><b>~½</b><span>the yearly cost when bought at the best age, for 5 of the 6 example cars</span></div>
+    </div>
+
+    <div class="body">
+      <div class="copy">
+        <div><h3>What it does</h3><p>You give it a make and model. It estimates the car's value at every age from new to 10 years old, marks the sweet spot (the first age where the car starts losing value slower than its 10-year average), and works out how much you save per year by buying at that age instead of new. It also ranks which models hold their value best: Toyota trucks keep the most, luxury SUVs like the Porsche Cayenne and BMW X5 lose the most.</p></div>
+        <div><h3>Why I built it</h3><p>I'm into cars, and the usual advice is to "let someone else take the depreciation hit." Nobody says how old the car should actually be. Sites like AutoTrader tell you if one listing is a fair price, not which car or which age is the smart buy, so I built something that gives an actual number.</p></div>
+        <div><h3>How it works</h3>
+          <ul>
+            <li>Cleans and merges AutoTrader listings with a second dealer dataset. Trim names are matched across brands, so "XLE AWD" and "XLE" count as the same trim. Adding trim cut the average error by 28%.</li>
+            <li>The model predicts log(value), so a miss is measured as a percentage, not dollars. A $2,000 miss matters more on a $10,000 car than an $80,000 one.</li>
+            <li>Monotonic constraints mean value can only go down as age and mileage go up, so noise can't make a 6-year-old car worth more than a 5-year-old one.</li>
+            <li>Checked against real dealer asking prices from a separate source. Dealers asked a median 10% above the model's value, which is about what you'd expect before negotiating.</li>
+          </ul>
+        </div>
+      </div>
+      <aside class="spec" aria-label="Car Depreciation Analyzer spec sheet">
+        <h3>Spec sheet</h3>
+        <dl>
+          <div><dt>Language</dt><dd>Python</dd></div>
+          <div><dt>Model</dt><dd>scikit-learn gradient boosting (HistGradientBoostingRegressor), joblib</dd></div>
+          <div><dt>Data</dt><dd>pandas, PyArrow (Parquet)</dd></div>
+          <div><dt>Charts</dt><dd>matplotlib</dd></div>
+          <div><dt>Testing</dt><dd>pytest, GitHub Actions on Python 3.11 to 3.13</dd></div>
+          <div><dt>Interface</dt><dd>Command-line tool</dd></div>
+          <div><dt>Sources</dt><dd>AutoTrader listings with Kelley Blue Book ranges, Marketcheck dealer listings</dd></div>
+        </dl>
+        <div class="links"><a class="btn" href="https://github.com/GregoryTruong/car-depreciation" target="_blank" rel="noopener">View code</a><a class="btn ghost" href="https://github.com/GregoryTruong/car-depreciation/blob/main/reports/findings.md" target="_blank" rel="noopener">Full findings</a></div>
+      </aside>
+    </div>
+  </section>
+
+  <!-- 02 stock -->
+  <section class="wrap project" id="stock" aria-labelledby="stock-h">
+    <div class="sign"><span class="exit">Project 02</span><span class="to">Stock Report Card</span><span class="vn">Chứng khoán</span></div>
+    <h2 id="stock-h">A report card for any stock.</h2>
+    <p class="lede">A web app that grades a company A to F on growth, profitability, valuation and risk, then explains every grade in plain English.</p>
+
+    <div class="demo">
+      <div class="demo-head"><span class="eyebrow">Live demo</span><small>stock-report-card.streamlit.app</small></div>
+      <div class="embed" id="embed">
+        <img src="img/stock-report-card.jpg" width="1500" height="1146" alt="Stock Report Card on Apple (AAPL): tabs for Report card, Compare, Methodology and Terms, a one-year price chart, and market cap, 5-year return, worst drop and beta">
+      </div>
+      <div class="demo-foot"><p id="embedNote">Screenshot of the live app on Apple. The real app can take up to 30 seconds to wake up.</p><span class="links"><button class="btn" type="button" id="embedBtn">Run it here</button><a class="btn ghost" href="https://stock-report-card.streamlit.app" target="_blank" rel="noopener">Open in a new tab</a></span></div>
+    </div>
+
+    <div class="stats">
+      <div class="stat"><b>10</b><span>metrics scored per stock</span></div>
+      <div class="stat"><b>4</b><span>subjects graded A to F</span></div>
+      <div class="stat"><b>5 yrs</b><span>of daily prices for volatility, drawdown and beta</span></div>
+      <div class="stat"><b>58</b><span>automated tests run on every change</span></div>
+    </div>
+
+    <div class="body">
+      <div class="copy">
+        <div><h3>What it does</h3><p>Type a company name or ticker (Toronto-listed stocks work too) and it pulls the data from Yahoo Finance. Each metric is scored from 0 to 100 between a "worst" and a "best" cutoff, then averaged into four subjects and an overall grade. There's a price chart, a "growth of $10,000" comparison against the S&amp;P 500, a Compare tab that ranks a list of stocks on a risk vs. return chart, and a Methodology page that explains why each cutoff sits where it does.</p></div>
+        <div><h3>Why I built it</h3><p>I wanted to open a TFSA and stop leaving my money in a savings account where it barely grew. Before putting money into a stock, I wanted a quick way to tell whether the company behind it was any good. It was also practice for the kind of breakdown an equity analyst writes: pick the few numbers that matter, set clear cutoffs, and explain the result. It doesn't try to predict prices.</p></div>
+        <div><h3>How it works</h3>
+          <ul>
+            <li>Risk is calculated from daily prices: volatility, the worst drop from a peak, and beta against the S&amp;P 500.</li>
+            <li>Yahoo results are cached for an hour, so switching tabs doesn't download everything again.</li>
+            <li>The stock, page and time period live in the URL, so you can send someone a specific report.</li>
+            <li>Unit tests check the financial math, and GitHub Actions runs pytest and ruff on Python 3.11 and 3.13 before anything ships.</li>
+          </ul>
+        </div>
+      </div>
+      <aside class="spec" aria-label="Stock Report Card spec sheet">
+        <h3>Spec sheet</h3>
+        <dl>
+          <div><dt>Language</dt><dd>Python</dd></div>
+          <div><dt>Web app</dt><dd>Streamlit</dd></div>
+          <div><dt>Data</dt><dd>pandas, NumPy, yfinance (Yahoo Finance)</dd></div>
+          <div><dt>Charts</dt><dd>Plotly</dd></div>
+          <div><dt>Testing</dt><dd>pytest, ruff, GitHub Actions</dd></div>
+          <div><dt>Hosting</dt><dd>Streamlit Community Cloud</dd></div>
+        </dl>
+        <div class="links"><a class="btn" href="https://stock-report-card.streamlit.app" target="_blank" rel="noopener">Open the app</a><a class="btn ghost" href="https://github.com/GregoryTruong/stock-report-card" target="_blank" rel="noopener">View code</a></div>
+      </aside>
+    </div>
+  </section>
+
+  <!-- 03 site -->
+  <section class="wrap project" id="site" aria-labelledby="site-h">
+    <div class="sign"><span class="exit">Project 03</span><span class="to">Night drive</span><span class="vn">Sài Gòn</span></div>
+    <h2 id="site-h">A late-night drive through Saigon.</h2>
+    <p class="lede">My home page. You scroll to drive through a rainy neon city, and each exit is a part of my story. After the last one, you can take the wheel.</p>
+
+    <div class="demo">
+      <div class="demo-head"><span class="eyebrow">Demo</span><small>gregorytruong.com</small></div>
+      <div class="shots">
+        <figure><img src="img/night-drive.jpg" width="1440" height="860" loading="lazy" alt="The home page: a first-person view from a car cabin at night, driving down a rainy street lined with Vietnamese neon signs, with an exit sign and the About panel"><figcaption>Scrolling drives the car. Each exit sign is a chapter.</figcaption></figure>
+        <figure><img src="img/night-drive-game.jpg" width="1440" height="860" loading="lazy" alt="The driving game at the end of the site, weaving between cars with a score and near-miss counter"><figcaption>The driving game at the end, with near-miss bonuses.</figcaption></figure>
+      </div>
+      <div class="demo-foot"><p>Runs best on a laptop or desktop. Sound is off until you turn it on.</p><a class="btn" href="../">Take the drive</a></div>
+    </div>
+
+    <div class="body">
+      <div class="copy">
+        <div><h3>What it does</h3><p>Everything you see is drawn frame by frame on an HTML canvas: the road, towers, traffic, rain and the Vietnamese neon signs. How fast you scroll sets how fast you drive. The cabin has a working dashboard with a speedometer, a route screen, four music stations, and ambient light and leather colours you can change. The last exit turns into a driving game with a saved best score.</p></div>
+        <div><h3>Why I built it</h3><p>I wanted a site that felt like me instead of a template. Cars and late drives are a big part of that, and Saigon is personal to me, so the city is Saigon at night. It was also a good excuse to put the math I'm studying into something you can see.</p></div>
+        <div><h3>How it works</h3>
+          <ul>
+            <li>No 3D engine. Every point is projected with a single perspective division, and the road bends using a second-order Taylor approximation of a circle.</li>
+            <li>Steering follows two sine waves whose frequencies differ by the golden ratio squared. That ratio is irrational, so the same stretch of road never comes back.</li>
+            <li>The music and engine sounds are synthesized live with the Web Audio API. There are no audio files.</li>
+            <li>One HTML file, no frameworks, no build step. It respects the reduced-motion setting and has a Motion switch.</li>
+          </ul>
+        </div>
+      </div>
+      <aside class="spec" aria-label="Night drive spec sheet">
+        <h3>Spec sheet</h3>
+        <dl>
+          <div><dt>Languages</dt><dd>JavaScript, HTML, CSS</dd></div>
+          <div><dt>Graphics</dt><dd>Canvas 2D, SVG</dd></div>
+          <div><dt>Sound</dt><dd>Web Audio API</dd></div>
+          <div><dt>Frameworks</dt><dd>None</dd></div>
+          <div><dt>Hosting</dt><dd>Vercel, custom domain</dd></div>
+        </dl>
+        <div class="links"><a class="btn" href="../">Take the drive</a><a class="btn ghost" href="https://github.com/GregoryTruong/GregoryTruong.github.io" target="_blank" rel="noopener">View code</a></div>
+      </aside>
+    </div>
+  </section>
+
+  <section class="wrap contact" id="contact" aria-labelledby="contact-h">
+    <h2 id="contact-h">Want to talk?</h2>
+    <p>Cars, markets, math, or something you think I should build next.</p>
+    <div class="mail"><span id="email">g2truong@uwaterloo.ca</span><button class="btn ghost" type="button" id="copyBtn">Copy email</button></div>
+    <div class="links"><a class="btn" href="../resume.pdf" target="_blank" rel="noopener">Resume (PDF)</a><a class="btn ghost" href="https://www.linkedin.com/in/g2truong" target="_blank" rel="noopener">LinkedIn</a><a class="btn ghost" href="https://github.com/GregoryTruong" target="_blank" rel="noopener">GitHub</a></div>
+  </section>
+</main>
+<footer><div class="wrap"><span>Built by Gregory Truong</span><a href="../">Back to the drive</a></div></footer>
+
+<script>
+/* Real predictions from the car-depreciation model (src/predict.py defaults: most common trim,
+   typical mileage). values[i] = predicted value at age i, in USD. Regenerate from the repo if the model changes.
+   Left out: RAM 2500 and Ford F250, whose new-listing price came in below the model's 1-year-old estimate. */
+const CARS = {"milesPerYear":10293,"cars":[{"make":"Ford","model":"F150","trim":"XLT","body":"Truck","fuel":"Gas","n":559,"values":[62228,50090,45498,41327,37539,34098,30972,28133,25554,23211,21083],"spot":3,"costNew":6967,"costSpot":3452},{"make":"Jeep","model":"Wrangler","trim":"Unlimited Sport","body":"SUV","fuel":"Gas","n":339,"values":[54905,37086,33914,31013,28360,25934,23716,21687,19832,18136,16584],"spot":1,"costNew":7964,"costSpot":2909},{"make":"Chevrolet","model":"Silverado 1500","trim":"LT","body":"Truck","fuel":"Gas","n":333,"values":[54932,44217,40722,37504,34540,31810,29296,26980,24848,22884,21076],"spot":2,"costNew":5809,"costSpot":2971},{"make":"Honda","model":"CR-V","trim":"EX-L","body":"SUV","fuel":"Gas","n":282,"values":[38750,37200,34258,31548,29053,26755,24639,22691,20896,19243,17721],"spot":6,"costNew":2401,"costSpot":1799},{"make":"RAM","model":"1500","trim":"Big Horn","body":"Truck","fuel":"Gas","n":282,"values":[65200,42639,39470,36536,33820,31306,28979,26825,24831,22985,21276],"spot":1,"costNew":9555,"costSpot":2940},{"make":"Toyota","model":"RAV4","trim":"XLE","body":"SUV","fuel":"Gas","n":244,"values":[47856,38521,35312,32371,29674,27202,24936,22859,20955,19209,17609],"spot":2,"costNew":5162,"costSpot":2703},{"make":"GMC","model":"Sierra 1500","trim":"SLT","body":"Truck","fuel":"Gas","n":242,"values":[65370,57743,52632,47973,43726,39856,36328,33112,30181,27510,25075],"spot":4,"costNew":5799,"costSpot":3538},{"make":"Honda","model":"Civic","trim":"LX","body":"Sedan","fuel":"Gas","n":237,"values":[34880,28076,25752,23621,21666,19873,18228,16720,15336,14067,12902],"spot":2,"costNew":3753,"costSpot":1960},{"make":"Ford","model":"Escape","trim":"SE","body":"SUV","fuel":"Gas","n":222,"values":[35437,28525,25150,22175,19551,17238,15199,13400,11815,10417,9185],"spot":3,"costNew":4421,"costSpot":2325},{"make":"Toyota","model":"Tacoma","trim":"SR5","body":"Truck","fuel":"Gas","n":216,"values":[51352,41336,38810,36438,34212,32121,30158,28315,26585,24961,23435],"spot":1,"costNew":4971,"costSpot":2375},{"make":"Jeep","model":"Grand Cherokee","trim":"Limited","body":"SUV","fuel":"Gas","n":207,"values":[52370,38823,34528,30709,27312,24290,21603,19213,17088,15198,13516],"spot":2,"costNew":7220,"costSpot":3413},{"make":"Toyota","model":"Camry","trim":"SE","body":"Sedan","fuel":"Gas","n":204,"values":[40292,32433,29683,27167,24864,22756,20826,19061,17445,15966,14612],"spot":2,"costNew":4375,"costSpot":2309},{"make":"Nissan","model":"Rogue","trim":"SV","body":"SUV","fuel":"Gas","n":203,"values":[36295,28336,25567,23069,20815,18781,16946,15290,13796,12448,11232],"spot":2,"costNew":4409,"costSpot":2262},{"make":"Chevrolet","model":"Equinox","trim":"LT","body":"SUV","fuel":"Gas","n":201,"values":[33420,29376,26085,23163,20568,18264,16218,14401,12788,11355,10083],"spot":4,"costNew":3419,"costSpot":2056},{"make":"Ford","model":"Explorer","trim":"XLT","body":"SUV","fuel":"Gas","n":200,"values":[50740,40843,36352,32354,28796,25630,22811,20303,18070,16083,14315],"spot":3,"costNew":6129,"costSpot":3181},{"make":"Honda","model":"Accord","trim":"Sport","body":"Sedan","fuel":"Gas","n":184,"values":[38675,31131,28857,26750,24796,22986,21307,19751,18308,16971,15732],"spot":1,"costNew":3975,"costSpot":2111},{"make":"Hyundai","model":"Elantra","trim":"SEL","body":"Sedan","fuel":"Gas","n":155,"values":[30497,24548,21854,19455,17319,15418,13726,12219,10878,9684,8621],"spot":3,"costNew":3681,"costSpot":1910},{"make":"Nissan","model":"Sentra","trim":"SV","body":"Sedan","fuel":"Gas","n":150,"values":[26170,24226,21424,18945,16754,14816,13102,11587,10246,9061,8013],"spot":5,"costNew":2408,"costSpot":1523},{"make":"Subaru","model":"Forester","trim":"Premium","body":"SUV","fuel":"Gas","n":148,"values":[39865,32089,29212,26593,24209,22038,20063,18264,16626,15136,13779],"spot":3,"costNew":4424,"costSpot":2177},{"make":"Hyundai","model":"Tucson","trim":"SEL","body":"SUV","fuel":"Gas","n":146,"values":[38006,30593,27334,24423,21821,19497,17420,15565,13907,12425,11102],"spot":3,"costNew":4528,"costSpot":2334},{"make":"Ford","model":"Mustang","trim":"GT Premium","body":"Coupe","fuel":"Gas","n":140,"values":[65158,52449,46945,42019,37610,33663,30131,26969,24139,21606,19339],"spot":3,"costNew":7713,"costSpot":3963},{"make":"Toyota","model":"Tundra","trim":"SR5","body":"Truck","fuel":"Gas","n":139,"values":[66884,53838,49935,46316,42958,39844,36956,34277,31793,29488,27351],"spot":1,"costNew":6856,"costSpot":3627},{"make":"Lexus","model":"RX 350","trim":"Base","body":"SUV","fuel":"Gas","n":138,"values":[74137,59676,53213,47449,42310,37727,33641,29997,26748,23851,21267],"spot":3,"costNew":8896,"costSpot":4603},{"make":"Toyota","model":"Corolla","trim":"LE","body":"Sedan","fuel":"Gas","n":137,"values":[24929,24716,23034,21466,20004,18642,17373,16191,15088,14061,13104],"spot":7,"costNew":1154,"costSpot":1029},{"make":"Jeep","model":"Compass","trim":"Latitude","body":"SUV","fuel":"Gas","n":135,"values":[33693,27121,24136,21480,19116,17012,15140,13474,11991,10671,9497],"spot":3,"costNew":4071,"costSpot":2113},{"make":"Chevrolet","model":"Tahoe","trim":"LT","body":"SUV","fuel":"Gas","n":135,"values":[73952,64955,57727,51303,45593,40520,36010,32003,28442,25277,22464],"spot":4,"costNew":7550,"costSpot":4530},{"make":"MAZDA","model":"CX-5","trim":"Touring","body":"SUV","fuel":"Gas","n":129,"values":[41554,33449,30614,28019,25644,23471,21481,19661,17994,16469,15073],"spot":2,"costNew":4512,"costSpot":2381},{"make":"Chevrolet","model":"Trax","trim":"LT","body":"SUV","fuel":"Gas","n":127,"values":[30477,24532,21699,19192,16975,15015,13280,11746,10390,9189,8128],"spot":3,"costNew":3762,"costSpot":1971},{"make":"Toyota","model":"4Runner","trim":"SR5","body":"SUV","fuel":"Gas","n":126,"values":[60657,48825,45384,42186,39213,36450,33881,31494,29274,27211,25294],"spot":1,"costNew":6157,"costSpot":3204},{"make":"Chevrolet","model":"Corvette","trim":"Stingray","body":"Coupe","fuel":"Gas","n":126,"values":[97540,87300,77173,68221,60307,53312,47128,41661,36828,32556,28780],"spot":5,"costNew":9773,"costSpot":5495},{"make":"Chevrolet","model":"Silverado 2500","trim":"LT","body":"Truck","fuel":"Gas","n":124,"values":[86090,69297,62159,55757,50014,44862,40241,36096,32378,29043,26051],"spot":3,"costNew":10111,"costSpot":5172},{"make":"Nissan","model":"Altima","trim":"2.5 SV","body":"Sedan","fuel":"Gas","n":123,"values":[31382,25261,22632,20277,18167,16277,14583,13066,11706,10488,9397],"spot":3,"costNew":3702,"costSpot":1898},{"make":"BMW","model":"X5","trim":"xDrive40i","body":"SUV","fuel":"Gas","n":120,"values":[89932,68887,57083,47302,39197,32481,26915,22303,18482,15315,12691],"spot":4,"costNew":14210,"costSpot":5631},{"make":"Tesla","model":"Model Y","trim":"Long Range","body":"SUV","fuel":"Electric","n":38,"values":[56401,45400,39906,35077,30832,27101,23822,20939,18405,16178,14220],"spot":4,"costNew":7108,"costSpot":3298},{"make":"Ford","model":"Mustang Mach-E","trim":"Premium","body":"SUV","fuel":"Electric","n":20,"values":[46629,37534,33267,29485,26134,23163,20530,18196,16127,14294,12669],"spot":3,"costNew":5715,"costSpot":2985}]};
+(() => {
+  const $ = id => document.getElementById(id);
+  const usd = n => '$' + Math.round(n).toLocaleString('en-US');
+  const yrs = n => n === 1 ? '1 year old' : n + ' years old';
+  const cars = CARS.cars;
+  const pick = $('carPick');
+  const sorted = cars.map((c, i) => [c.make + ' ' + c.model, i]).sort((a, b) => a[0].localeCompare(b[0]));
+  for (const [label, i] of sorted) { const o = document.createElement('option'); o.value = i; o.textContent = label; pick.append(o); }
+  const start = cars.findIndex(c => c.model === 'Camry');
+  pick.value = start >= 0 ? start : 0;
+
+  const svg = $('curve'), NS = 'http://www.w3.org/2000/svg';
+  let W = 560, H = 300; const L = 50, R = 12, T = 22, B = 30;
+  const el = (tag, attrs, text) => { const e = document.createElementNS(NS, tag); for (const k in attrs) e.setAttribute(k, attrs[k]); if (text != null) e.textContent = text; svg.append(e); return e; };
+
+  function draw(c) {
+    // match the viewBox to the real width so labels stay readable on a phone
+    W = Math.round(Math.max(300, Math.min(640, svg.parentNode.clientWidth - 36))); H = Math.round(Math.max(220, Math.min(300, W * .55)));
+    svg.setAttribute('viewBox', `0 0 ${W} ${H}`);
+    [...svg.querySelectorAll(':not(desc)')].forEach(n => n.remove());
+    const top = Math.ceil(c.values[0] / 10000) * 10000;
+    const x = a => L + (W - L - R) * a / 10, y = v => T + (H - T - B) * (1 - v / top);
+    const step = top > 60000 ? 20000 : 10000;
+    for (let v = 0; v <= top; v += step) {
+      el('line', { class: 'grid', x1: L, x2: W - R, y1: y(v), y2: y(v) });
+      el('text', { x: L - 8, y: y(v) + 4, 'text-anchor': 'end' }, v === 0 ? '$0' : '$' + v / 1000 + 'k');
+    }
+    for (const a of (W < 400 ? [0, 5, 10] : [0, 2, 4, 6, 8, 10])) el('text', { x: x(a), y: H - 10, 'text-anchor': a === 0 ? 'start' : a === 10 ? 'end' : 'middle' }, a === 0 ? 'New' : a + ' yr');
+    const sx = x(c.spot), sy = y(c.values[c.spot]);
+    el('line', { class: 'spotline', x1: sx, x2: sx, y1: sy, y2: H - B });
+    el('path', { class: 'line', d: c.values.map((v, a) => (a ? 'L' : 'M') + x(a).toFixed(1) + ' ' + y(v).toFixed(1)).join(' ') });
+    c.values.forEach((v, a) => { if (a !== c.spot) el('circle', { class: 'pt', cx: x(a), cy: y(v), r: 3 }); });
+    el('circle', { class: 'spot', cx: sx, cy: sy, r: 6 });
+    const right = sx > W * 0.55;
+    // the curve falls left to right, so the empty space is above-right of the dot, or below-left near the right edge
+    el('text', { class: 'spotlabel', x: right ? sx - 10 : sx + 10, y: right ? sy + 26 : sy - 12, 'text-anchor': right ? 'end' : 'start' }, 'Sweet spot: ' + usd(c.values[c.spot]));
+    svg.querySelector('desc').textContent = `${c.make} ${c.model} predicted value from ${usd(c.values[0])} new to ${usd(c.values[10])} at 10 years, sweet spot at ${yrs(c.spot)}.`;
+  }
+
+  function show() {
+    const c = cars[pick.value];
+    draw(c);
+    $('rNew').textContent = usd(c.values[0]);
+    $('rSpot').innerHTML = `${yrs(c.spot)} <small>${Math.round(100 * c.values[c.spot] / c.values[0])}% of new</small>`;
+    const max = Math.max(c.costNew, c.costSpot);
+    $('bNew').style.width = (100 * c.costNew / max) + '%';
+    $('bSpot').style.width = (100 * c.costSpot / max) + '%';
+    $('rCostNew').textContent = usd(c.costNew) + ' a year';
+    $('rCostSpot').textContent = usd(c.costSpot) + ' a year';
+    $('lSpot').textContent = 'At ' + yrs(c.spot);
+    const save = c.costNew - c.costSpot;
+    $('rSave').innerHTML = `${usd(save)} <small>a year (${Math.round(100 * save / c.costNew)}% less)</small>`;
+    $('carNote').textContent = `${c.make} ${c.model} ${c.trim}, based on ${c.n.toLocaleString('en-US')} listings, driven ${CARS.milesPerYear.toLocaleString('en-US')} miles a year.` + (c.n < 40 ? ' Fewer than 40 listings, so treat this curve as rough.' : '') + (save / c.costNew < 0.2 ? ' This one holds its value well, so buying new barely costs more.' : '');
+  }
+  pick.addEventListener('change', show);
+  let lastW = 0; addEventListener('resize', () => { const w = svg.parentNode.clientWidth; if (w !== lastW) { lastW = w; draw(cars[pick.value]); } });
+  show();
+
+  /* live app, loaded only when asked for (it can take a while to wake up) */
+  $('embedBtn').addEventListener('click', () => {
+    const box = $('embed');
+    const f = document.createElement('iframe');
+    f.src = 'https://stock-report-card.streamlit.app/?embed=true'; f.title = 'Stock Report Card, live app';
+    const sk = document.createElement('div'); sk.className = 'skel'; sk.setAttribute('role', 'status');
+    sk.innerHTML = '<span></span><span></span><span></span><span></span><p></p>';
+    f.addEventListener('load', () => { f.classList.add('ready'); setTimeout(() => sk.remove(), 400); });
+    box.replaceChildren(sk, f);
+    requestAnimationFrame(() => { sk.querySelector('p').textContent = 'Waking up the app. This can take up to 30 seconds.'; });
+    $('embedBtn').remove();
+    $('embedNote').textContent = 'This is the real app running inside this page. Try any ticker.';
+  });
+
+  /* copy email */
+  const copyBtn = $('copyBtn');
+  copyBtn.addEventListener('click', async () => {
+    try { await navigator.clipboard.writeText($('email').textContent); copyBtn.textContent = 'Copied'; }
+    catch { getSelection().selectAllChildren($('email')); copyBtn.textContent = 'Press Ctrl+C to copy'; }
+    setTimeout(() => { copyBtn.textContent = 'Copy email'; }, 2000);
+  });
+})();
+</script>
+</body>
+</html>
