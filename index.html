@@ -333,8 +333,12 @@ html.intro { overflow: hidden; }
 .embed iframe { opacity: 0; transition: opacity .4s; }
 .embed iframe.ready { opacity: 1; }
 .embed iframe { width: 100%; height: min(640px, 70vh); border: 0; display: block; border-radius: 4px; background: #0e1117; }
-.wheel { display: flex; flex-wrap: wrap; gap: 12px 20px; align-items: center; justify-content: space-between; padding: 14px 0 2px; border-top: 1px solid var(--line); }
-.wheel p { margin: 0; color: var(--fog); font-size: 14px; max-width: 46ch; }
+.wheel { display: grid; gap: 12px; border-color: var(--ambient); border-top-width: 3px; }
+.wheel .eyebrow { color: var(--ambient); }
+.wheel h2 { font-size: clamp(20px, 2.8vw, 28px); }
+.wheel-go { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 18px; margin-top: 6px; }
+.btn.big { font-size: 16px; padding: 16px 28px; }
+.wheel-best { font: 500 13px/1 var(--f-mono); letter-spacing: .06em; color: var(--fog); }
 html.driving { overflow: hidden; }
 .driving main, .driving footer, .driving .screen, .driving .keys { visibility: hidden; }
 .driving .route, .driving .mono-badge { display: none; }
@@ -634,8 +638,13 @@ footer { position: relative; z-index: 2; text-align: center; padding: 0 16px 36v
           <a class="btn ghost" href="https://www.linkedin.com/in/g2truong" target="_blank" rel="noopener">LinkedIn</a>
           <a class="btn ghost" href="https://github.com/GregoryTruong" target="_blank" rel="noopener">GitHub</a>
         </div>
-        <div class="wheel"><p>Done reading? The road is yours. Weave through traffic and dodge the oncoming cars.</p><button class="btn" type="button" id="playGame">Take the wheel</button></div>
         <p class="note">Coming soon: a logbook (blog) with notes from co-op and new builds.</p>
+      </div>
+      <div class="panel wheel reveal">
+        <span class="eyebrow">Free drive</span>
+        <h2>Bored? Take the wheel for yourself.</h2>
+        <p>Beat the traffic. Weave between cars, pass them close for bonus points, and see how far you get.</p>
+        <div class="wheel-go"><button class="btn big" type="button" id="playGame">Take the wheel</button><span class="wheel-best" id="wheelBest" hidden></span></div>
       </div>
     </div>
   </section>
@@ -1318,7 +1327,7 @@ footer { position: relative; z-index: 2; text-align: center; padding: 0 16px 36v
     game.on = false; game.over = false; document.documentElement.classList.remove('driving'); gameEl.hidden = true;
     CAMX = 1.6; cars.length = 0; for (let i = 0; i < 8; i++) spawnCar(true);
     saveBest();
-    window.scrollTo(0, gameReturnY); document.getElementById('playGame').focus({ preventScroll: true });
+    window.scrollTo(0, gameReturnY); document.getElementById('playGame').focus({ preventScroll: true }); showBest();
   }
   function bump(c) { // no game over: you bounce off, slow down, lose your combo and keep driving
     game.bumps++; game.flash = .7; speed *= .3; c.z = -10; whoosh();
@@ -1342,6 +1351,8 @@ footer { position: relative; z-index: 2; text-align: center; padding: 0 16px 36v
     chime(game.combo);
   }
   document.getElementById('playGame').addEventListener('click', startGame);
+  const showBest = () => { const b = storedBest(), el = document.getElementById('wheelBest'); el.hidden = !b; el.textContent = b ? 'Your best: ' + b.toLocaleString('en-US') : ''; };
+  showBest();
   document.getElementById('gExit').addEventListener('click', endGame);
   const keyMap = { ArrowLeft: 'l', KeyA: 'l', ArrowRight: 'r', KeyD: 'r', ArrowUp: 'u', KeyW: 'u', ArrowDown: 'd', KeyS: 'd' };
   addEventListener('keydown', e => {
