@@ -1,6 +1,6 @@
 # gregorytruong.github.io
 
-My personal website, live at **https://gregorytruong.github.io**.
+My personal website, live at **https://gregorytruong.com** (the old gregorytruong.github.io address redirects there).
 
 It's a scroll-driven late-night drive through Saigon. You start parked in a plaza, then each exit is a chapter: about me, my projects ([Car Depreciation Analyzer](https://github.com/GregoryTruong/car-depreciation), [Stock Report Card](https://github.com/GregoryTruong/stock-report-card)), the math behind the site, my toolkit, and how to reach me. At the end you can take the wheel and drive for as long as you like.
 
@@ -12,4 +12,4 @@ It's a scroll-driven late-night drive through Saigon. You start parked in a plaz
 - The music and engine sound are synthesized live with the Web Audio API, with no audio files.
 
 ## Updating
-Edit `index.html` (on github.com, click the file and then the pencil icon), commit, and GitHub Pages redeploys in about a minute.
+Edit `index.html` (on github.com, click the file and then the pencil icon) and commit. Vercel deploys `main` to gregorytruong.com in about a minute.
