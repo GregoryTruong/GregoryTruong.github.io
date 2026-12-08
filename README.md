@@ -2,7 +2,7 @@
 
 My personal website, live at **https://gregorytruong.com** (the old gregorytruong.github.io address redirects there).
 
-It's a scroll-driven late-night drive through Saigon. You start parked in a plaza, then each exit is a chapter: about me, my projects ([Car Depreciation Analyzer](https://github.com/GregoryTruong/car-depreciation), [Stock Report Card](https://github.com/GregoryTruong/stock-report-card)), the math behind the site, my toolkit, and how to reach me. At the end you can take the wheel and drive for as long as you like.
+It's a scroll-driven late-night drive through Saigon. You start parked in a plaza, then each exit is a chapter: about me, my projects ([Car Depreciation Analyzer](https://github.com/gregorytruong/car-depreciation), [Stock Report Card](https://github.com/gregorytruong/stock-report-card)), the math behind the site, my toolkit, and how to reach me. At the end you can take the wheel and drive for as long as you like.
 
 ## How it's built
 - One `index.html` with no build step and no frameworks.
