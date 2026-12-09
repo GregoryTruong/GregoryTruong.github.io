@@ -1272,24 +1272,31 @@ footer { position: relative; z-index: 2; text-align: center; padding: 0 16px 12p
   const plazaWin = []; for (let i = 0; i < 240; i++) plazaWin.push(rng() < .32 ? (rng() < .7 ? '#ffbf7a' : '#cfe3ff') : null);
   // shopfronts: glass at street level, a canopy, a lit sign box; some have a blade sign sticking out above
   const shops = [
-    { side: -1, a: 6, len: 10, word: 'CƠM TẤM', color: '#ffc23d', glass: '#ffb870', blade: 'PHỞ' },
+    { side: -1, a: 6, len: 10, word: 'CƠM TẤM', color: '#ffc23d', glass: '#ffb870' },
     { side: -1, a: 18, len: 9, word: 'TIỆM VÀNG', color: '#fff1e0', glass: '#ffd9a0' },
-    { side: -1, a: 29, len: 11, word: 'TRÀ SỮA', color: '#ff3d8b', glass: '#ffc0d8', blade: 'TRÀ' },
+    { side: -1, a: 29, len: 11, word: 'TRÀ SỮA', color: '#ff3d8b', glass: '#ffc0d8' },
     { side: -1, a: 42, len: 12, word: 'ĐIỆN THOẠI', color: '#2fe3ff', glass: '#bfe9ff', shut: true },
     { side: 1, a: 5, len: 11, word: 'BÚN BÒ', color: '#ff8a3d', glass: '#ffc08a' },
     { side: 1, a: 18, len: 10, word: 'SÁCH', color: '#5cf08c', glass: '#d8ffe0', shut: true },
-    { side: 1, a: 30, len: 10, word: 'NHÀ HÀNG', color: '#ff3b30', glass: '#ffb08a', blade: 'BIA' },
-    { side: 1, a: 42, len: 12, word: 'KARAOKE', color: '#ff3d8b', glass: '#ff9ccf', blade: 'NHẠC' }
+    { side: 1, a: 30, len: 10, word: 'NHÀ HÀNG', color: '#ff3b30', glass: '#ffb08a' },
+    { side: 1, a: 42, len: 12, word: 'KARAOKE', color: '#ff3d8b', glass: '#ff9ccf' }
   ];
   // the far side: a 24-hour mart with a long cyan roof strip and vending machines, and a bar, either side of the exit
   const mart = { x1: -PW, x2: -5.6, word: 'MART 24H', color: '#2fe3ff' }, bar = { x1: 8.8, x2: PW, word: 'CÀ PHÊ ĐÊM', color: '#ffc23d' };
   const kiosks = [ // free-standing food stalls; the lit serving window faces the lane
-    { x: -11.5, z: 20, w: 3.2, d: 2.4, word: 'BÁNH MÌ', color: '#ffc23d' },
-    { x: -12, z: 33, w: 3.2, d: 2.4, word: 'PHỞ 24H', color: '#ff8a3d' },
-    { x: 12.6, z: 27, w: 3.2, d: 2.4, word: 'BÁNH XÈO', color: '#2fe3ff' }
+    { x: -13.4, z: 20, w: 3.2, d: 2.4, word: 'BÁNH MÌ', color: '#ffc23d' },
+    { x: -13.6, z: 33, w: 3.2, d: 2.4, word: 'PHỞ 24H', color: '#ff8a3d' },
+    { x: 13.4, z: 27, w: 3.2, d: 2.4, word: 'BÁNH XÈO', color: '#2fe3ff' }
   ];
-  const planters = [{ x: -6.2, z: 41, w: 2.4, d: 5 }, { x: 14.2, z: 15, w: 2.4, d: 4.4 }, { x: 10.4, z: 45, w: 2.6, d: 4.6 }];
-  const lampsP = [{ x: -2.4, z: 24 }, { x: 6.4, z: 38 }];
+  // street trees in raised planters: tall trunks so the crowns sit above the shop signs, crowns built from ragged leaf clumps
+  const planters = [{ x: -4.2, z: 41, w: 2.4, d: 5 }, { x: 14.2, z: 15, w: 2.4, d: 4.4 }, { x: 6.8, z: 47, w: 2.6, d: 4.6 }];
+  planters.forEach(pl => {
+    pl.lean = (rng() - .5) * .5;
+    pl.branches = [[-1.1, 5.6], [.9, 5.9], [.1, 6.6], [-.4, 6.1]].map(([dx, dy]) => [dx + (rng() - .5) * .4, dy + (rng() - .5) * .4]);
+    pl.clumps = []; for (let i = 0; i < 16; i++) { const t = rng() * 6.283, d = Math.sqrt(rng());
+      pl.clumps.push({ dx: Math.cos(t) * d * 1.9, dy: 6.5 + Math.sin(t) * d * 1.15, r: .42 + rng() * .4, pts: Array.from({ length: 9 }, () => .72 + rng() * .4) }); }
+    pl.clumps.sort((a, b) => b.dy - a.dy); // top first, so the lit undersides land on top
+  });
   const parkedCars = [ // x, z, heading (0 = facing the exit), paint, underglow
     { x: -4.6, z: 20, h: .04, c: [26, 74, 78] },
     { x: -7.6, z: 12, h: .55, c: [170, 78, 28], glow: '#ff8a3d' },
@@ -1300,17 +1307,10 @@ footer { position: relative; z-index: 2; text-align: center; padding: 0 16px 12p
     { x: -9.4, z: 48, h: .3, c: [44, 92, 60] },
     { x: 12.4, z: 50, h: -1.1, c: [36, 64, 126], glow: '#2fe3ff' }
   ];
-  // people hanging out: by the cars, at the kiosks, sitting on hoods. pose: 0 standing, 1 sitting, 2 leaning
-  const people = [
-    [-6.2, 10.4, 0], [-5.4, 11.6, 0], [-9.6, 13.4, 1], [6.1, 10.6, 0], [10.2, 9.8, 2], [10.9, 13.6, 0],
-    [-9.4, 22.3, 0], [-8.6, 22.5, 0], [-10.2, 32, 0], [-10.4, 34.2, 0], [-7, 28.6, 1], [-6.6, 25.4, 0],
-    [10.7, 26.4, 0], [10.8, 28, 0], [6.6, 32.6, 0], [7.1, 29.2, 2], [-4.6, 44.5, 0], [-8, 50, 0],
-    [-7.3, 50.4, 0], [10.6, 48.6, 0], [-11, 55.6, 0], [-9.8, 56, 0], [-7.6, 55.8, 0]
-  ].map(([x, z, pose]) => ({ x, z, pose, h: 1.62 + rng() * .24, ph: rng() * 6.283, top: rng() }));
   { const S = PD / 58; // laid out on a 58-deep grid, squeezed to PD so the far wall reads up close
-    shops.forEach(o => { o.a *= S; o.len *= S; }); [kiosks, planters, lampsP, parkedCars, people].forEach(l => l.forEach(o => { o.z *= S; })); }
+    shops.forEach(o => { o.a *= S; o.len *= S; }); [kiosks, planters, parkedCars].forEach(l => l.forEach(o => { o.z *= S; })); }
   if (intro) { CAMX = BAYX; pullT = 0; }
-  for (const side of [-1, 1]) { let z = intro ? PD + 2 : 4; while (z < FAR) { const b = makeBld(side, z); blds.push(b); z += b.depth + rnd(1.5, 7); } }
+  for (const side of [-1, 1]) { let z = intro ? PD + 2 : 4; while (z < FAR) { const b = makeBld(side, z); if (intro && z < PD + 40) b.blade = null; blds.push(b); z += b.depth + rnd(1.5, 7); } }
   // overhead sign gantries, sodium street lamps, steam vents and overhead cables
   const gantries = []; for (let z = 60; z < FAR; z += 140) gantries.push({ z });
   const lamps = []; for (let z = 8; z < FAR; z += 28) { lamps.push({ side: 1, z }); lamps.push({ side: -1, z: z + 14 }); }
@@ -1561,9 +1561,10 @@ footer { position: relative; z-index: 2; text-align: center; padding: 0 16px 12p
     gantries.forEach(l => items.push({ z: l.z, t: 'g', o: l }));
     cars.forEach(c => { if (c.z > plaza.end + 4) items.push({ z: c.z, t: 'c', o: c }); });
     if (plaza.end > NEAR - 60) addPlazaItems(items);
-    lamps.forEach(l => items.push({ z: l.z, t: 'l', o: l }));
-    vents.forEach(v => items.push({ z: v.z, t: 'v', o: v }));
-    wires.forEach(w => items.push({ z: w.z, t: 'w', o: w }));
+    const outside = z => z > plaza.end + .5; // street furniture belongs to the road, not inside the square
+    lamps.forEach(l => { if (outside(l.z)) items.push({ z: l.z, t: 'l', o: l }); });
+    vents.forEach(v => { if (outside(v.z)) items.push({ z: v.z, t: 'v', o: v }); });
+    wires.forEach(w => { if (outside(w.z)) items.push({ z: w.z, t: 'w', o: w }); });
     items.sort((a, b) => b.z - a.z);
     for (const it of items) {
       if (it.z > FAR) continue;
@@ -1970,11 +1971,9 @@ footer { position: relative; z-index: 2; text-align: center; padding: 0 16px 12p
   function addPlazaItems(items) {
     const pe = plaza.end, start = pe - PD;
     items.push({ z: pe + .5, t: 'p', o: now => drawPlazaWalls(pe, start, now) });
-    planters.forEach(pl => { const z = start + pl.z; if (z > NEAR + 2) items.push({ z: z + pl.d / 2, t: 'p', o: () => drawPlanter(pl, start) }); });
     kiosks.forEach(kk => { const z = start + kk.z; if (z > NEAR + 2) items.push({ z: z + 1, t: 'p', o: now => drawKiosk(kk, start, now) }); });
+    planters.forEach(pl => { const z = start + pl.z; if (z > NEAR + 2) items.push({ z: z + pl.d / 2, t: 'p', o: () => drawPlanter(pl, start) }); });
     parkedCars.forEach(c => { const z = start + c.z; if (z > NEAR + 1) items.push({ z: z + 1.4, t: 'p', o: () => drawParked(c, start) }); });
-    people.forEach(p => { const z = start + p.z; if (z > NEAR + 1) items.push({ z, t: 'p', o: now => drawPerson(p, z, now) }); });
-    lampsP.forEach(l => { const z = start + l.z; if (z > NEAR + 1) items.push({ z, t: 'p', o: () => drawPlazaLamp(l, z) }); });
     if (start + PD - 1 > NEAR + 2) items.push({ z: start + PD - 1, t: 'p', o: () => drawVending(start) });
   }
   function drawPlazaWalls(pe, start, now) {
@@ -2019,10 +2018,6 @@ footer { position: relative; z-index: 2; text-align: center; padding: 0 16px 12p
       // warm room behind the glass, then shelves, people inside, and the window frames
       Q(0, 3, z1, z2, hexA(sh.glass, .9 * a)); Q(0, 1, z1, z2, `rgba(40,24,18,${.3 * a})`); // lit room, a little darker low down
       for (const y of [.9, 1.7]) Q(y, y + .12, z1 + .3, z2 - .3, `rgba(40,28,22,${.45 * a})`);
-      for (let zz = start + sh.a + 1.6; zz < z2 - 1; zz += 3.1 + (sh.a % 3)) { if (zz < z1) continue; // shoppers seen through the window
-        const b = P(x + s * .8, 0, zz), t = P(x + s * .8, 1.65, zz), w = Math.abs(P(x + s * .8, 0, zz + .45)[0] - b[0]) + (t[1] - b[1]) * -.12;
-        g.fillStyle = `rgba(30,20,18,${.7 * a})`; g.fillRect(b[0] - w / 2, t[1] + (b[1] - t[1]) * .18, w, (b[1] - t[1]) * .82);
-        g.beginPath(); g.arc(b[0], t[1] + (b[1] - t[1]) * .09, Math.max(.5, (b[1] - t[1]) * .09), 0, 6.283); g.fill(); }
       g.fillStyle = `rgba(14,14,16,${.85 * a})`;
       for (let zz = start + sh.a; zz <= z2 + .01; zz += sh.len / 4) { if (zz < z1) continue; const p = P(x, 0, zz), q = P(x, 3, zz); g.fillRect(p[0] - .5, q[1], Math.max(1, Math.abs(P(x, 0, zz + .12)[0] - p[0])), p[1] - q[1]); }
       const dz = start + sh.a + sh.len * .7; if (dz > z1) Q(0, 2.4, dz, Math.min(z2, dz + 1.3), `rgba(20,16,14,${.75 * a})`); // door
@@ -2036,17 +2031,6 @@ footer { position: relative; z-index: 2; text-align: center; padding: 0 16px 12p
     const m = P(x, 4.1, (z1 + z2) / 2), top = P(x, 4.8, (z1 + z2) / 2), fs = (m[1] - top[1]) * 1.45;
     const flick = sh.shut && Math.sin(now / 170 + sh.a) > .93 ? .3 : 1;
     if (fs > 4 && z2 - z1 > 3) { g.font = `700 ${fs}px ${CJK}`; g.textAlign = 'center'; g.textBaseline = 'middle'; neonText(sh.word, m[0], m[1], fs, sh.color, .95 * a * flick, Math.abs(P(x, 4.1, z2)[0] - P(x, 4.1, z1)[0]) * .9); g.textBaseline = 'alphabetic'; }
-    if (sh.blade) { // vertical blade sign sticking out from the wall, seen side-on
-      const bz = start + sh.a + 1.2; if (bz < zA + 1) return;
-      const ba = 1 - fogA(bz), n = [...sh.blade].length, y0 = 6, y1 = y0 + 1.7 * n + .6;
-      const p0 = P(x, y0, bz), p1 = P(x + s * 1.3, y0, bz), p2 = P(x + s * 1.3, y1, bz), p3 = P(x, y1, bz);
-      if (Math.abs(p1[0] - p0[0]) < 7) return; // seen edge-on: an unreadable sliver
-      g.fillStyle = `rgba(10,10,11,${.95 * ba})`; quad([p0, p1, p2, p3]);
-      const cx = (p0[0] + p1[0]) / 2, cs = Math.abs(p1[0] - p0[0]) * .8;
-      if (cs > 5) { g.font = `700 ${cs}px ${CJK}`; g.textAlign = 'center'; g.textBaseline = 'middle';
-        [...sh.blade].forEach((ch, k) => { const yy = P(x, y1 - .9 - k * 1.7, bz)[1]; neonText(ch, cx, yy, cs, sh.color, .95 * ba); });
-        g.textBaseline = 'alphabetic'; }
-    }
   }
   function drawFarShop(f, z, isMart, now) { // the mart and the bar on the far wall, either side of the exit
     const a = 1 - fogA(z); if (z < NEAR + 2) return;
@@ -2079,10 +2063,7 @@ footer { position: relative; z-index: 2; text-align: center; padding: 0 16px 12p
       if (name === face) {
         g.fillStyle = hexA('#ffd59a', .95 * (1 - a)); quad(onFace(pts, .12, .88, .45, .9));
         g.fillStyle = `rgba(60,36,24,${.6 * (1 - a)})`; quad(onFace(pts, .12, .88, .45, .52)); // counter
-        g.fillStyle = `rgba(40,26,20,${.8 * (1 - a)})`; quad(onFace(pts, .55, .7, .52, .82)); // the cook
-        g.fillStyle = `rgba(8,8,10,${.95 * (1 - a)})`; quad(onFace(pts, 0, 1, .92, 1)); // fascia board over the window
-        const mid = onFace(pts, .5, .5, .96, .96)[0], ends = onFace(pts, .06, .94, .96, .96), fs = Math.abs(pts[0][1] - pts[3][1]) * .085;
-        if (fs > 4) { g.font = `700 ${fs}px ${CJK}`; g.textAlign = 'center'; g.textBaseline = 'middle'; neonText(kk.word, mid[0], mid[1], fs, kk.color, .95 * (1 - a), Math.abs(ends[1][0] - ends[0][0])); g.textBaseline = 'alphabetic'; }
+        g.fillStyle = hexA(kk.color, .55 * (1 - a)); quad(onFace(pts, 0, 1, .92, 1)); // painted awning edge
       }
     });
     for (let i = 0; i < 3; i++) { // stools in front of the counter
@@ -2091,18 +2072,23 @@ footer { position: relative; z-index: 2; text-align: center; padding: 0 16px 12p
       g.fillStyle = `rgba(10,10,12,${a})`; g.fillRect(b[0] - w * .2, t[1], w * .4, b[1] - t[1]); g.fillRect(b[0] - w, t[1], w * 2, Math.max(1, w * .35));
     }
   }
-  function drawPlanter(pl, start) { // raised planter with a painted curb and a small tree
-    const o = { x: pl.x, z: pl.z, h: 0 };
-    const seen = drawBox(o, start, pl.w, pl.d, 0, .5, [52, 50, 52], { top: .55 });
+  function drawPlanter(pl, start) { // concrete planter, a thin leaning trunk with a few limbs, and a ragged crown lit from below by the shops
+    const seen = drawBox({ x: pl.x, z: pl.z, h: 0 }, start, pl.w, pl.d, 0, .5, [48, 47, 48], { top: .5 });
     if (!seen) return;
-    const a = 1 - fogA(start + pl.z);
-    if (seen.top) { g.strokeStyle = `rgba(230,96,52,${.75 * a})`; g.lineWidth = Math.max(1, 2.2 * a); g.beginPath(); seen.top.forEach((p, i) => i ? g.lineTo(p[0], p[1]) : g.moveTo(p[0], p[1])); g.closePath(); g.stroke(); }
-    const z = start + pl.z, b = P(pl.x, .5, z), t = P(pl.x, 2.4, z), u = Math.abs(P(pl.x + 1, 0, z)[0] - P(pl.x, 0, z)[0]);
-    g.fillStyle = `rgba(16,12,10,${a})`; g.fillRect(b[0] - u * .07, t[1], u * .14, b[1] - t[1]);
-    for (const [dx, dy, r, k] of [[0, 3.1, 1.25, 1], [-.9, 2.6, .9, .85], [.9, 2.7, .95, .9], [.2, 3.9, .85, 1.15]]) {
-      const c = P(pl.x + dx, dy, z); g.fillStyle = mixFog(22 * k, 48 * k, 36 * k, fogA(z)); g.beginPath(); g.ellipse(c[0], c[1], r * u, r * u * .78, 0, 0, 6.283); g.fill();
-    }
-    const hi = P(pl.x - .4, 3.6, z); g.fillStyle = `rgba(120,230,220,${.14 * a})`; g.beginPath(); g.ellipse(hi[0], hi[1], u * .8, u * .45, 0, 0, 6.283); g.fill(); // cyan from the mart catching the leaves
+    const z = start + pl.z, a = 1 - fogA(z), fa = fogA(z), u = Math.abs(P(pl.x + 1, 0, z)[0] - P(pl.x, 0, z)[0]);
+    const T = (dx, dy) => P(pl.x + dx + pl.lean * dy / 6, dy, z);
+    const b0 = T(0, .5), b1 = T(0, 5.4);
+    g.fillStyle = mixFog(20, 17, 15, fa); g.beginPath(); // trunk, wider at the base
+    g.moveTo(b0[0] - u * .11, b0[1]); g.lineTo(b1[0] - u * .05, b1[1]); g.lineTo(b1[0] + u * .05, b1[1]); g.lineTo(b0[0] + u * .11, b0[1]); g.fill();
+    g.strokeStyle = mixFog(20, 17, 15, fa); g.lineCap = 'round';
+    pl.branches.forEach(([dx, dy]) => { const q = T(dx, dy); g.lineWidth = Math.max(1, u * .05); g.beginPath(); g.moveTo(b1[0], b1[1]); g.lineTo(q[0], q[1]); g.stroke(); });
+    pl.clumps.forEach(c => { // each clump a ragged blob; lower ones catch more shop light
+      const m = T(c.dx, c.dy), R = c.r * u, low = Math.max(0, Math.min(1, (6.9 - c.dy) / 1.4));
+      g.fillStyle = mixFog(14 + low * 22, 22 + low * 20, 18 + low * 10, fa);
+      g.beginPath(); c.pts.forEach((k, i) => { const t = i / c.pts.length * 6.283; const x = m[0] + Math.cos(t) * R * k, y = m[1] + Math.sin(t) * R * k * .8; i ? g.lineTo(x, y) : g.moveTo(x, y); }); g.closePath(); g.fill();
+    });
+    g.fillStyle = `rgba(214,161,92,${.5 * a})`; // a worn painted kerb line along the planter's top
+    if (seen.top) { const t = seen.top; g.beginPath(); g.moveTo(t[0][0], t[0][1]); for (let i = 1; i < 4; i++) g.lineTo(t[i][0], t[i][1]); g.closePath(); g.strokeStyle = `rgba(170,140,96,${.45 * a})`; g.lineWidth = 1; g.stroke(); }
   }
   function drawParked(c, start) { // a parked car: low body, glass cabin, wheels, and lights on whichever end you can see
     const paint = c.c, glassC = [14, 20, 30];
@@ -2128,38 +2114,6 @@ footer { position: relative; z-index: 2; text-align: center; padding: 0 16px 12p
       else if (name === 'left' || name === 'right') { quad(onFace(pts, .47, .53, 0, 1)); quad(onFace(pts, 0, 1, .9, 1)); if (small) return; g.fillStyle = `rgba(120,200,255,${.1 * k})`; quad(onFace(pts, .1, .4, .2, .85)); }
       else quad(onFace(pts, 0, 1, .88, 1));
     }, .84, .62);
-  }
-  function drawPerson(p, z, now) { // a silhouette with a little rim light from the signs; idles a little when motion is on
-    const a = 1 - fogA(z); if (a < .05 || z < NEAR + .8) return;
-    const sway = reduce ? 0 : Math.sin(now / 1400 + p.ph) * .025;
-    const y0 = p.pose === 1 ? .8 : 0, h = p.pose === 1 ? p.h * .62 : p.h;
-    const b = P(p.x + sway, y0, z), t = P(p.x + sway, y0 + h, z), u = Math.abs(P(p.x + 1, 0, z)[0] - P(p.x, 0, z)[0]), H3 = b[1] - t[1];
-    if (H3 < 3) return;
-    const lean = p.pose === 2 ? u * .1 : 0, cx = t[0] + lean, hr = u * .105, sh = u * .21, hip = u * .15, neck = t[1] + hr * 2.1;
-    g.fillStyle = `rgba(9,9,12,${a})`;
-    g.beginPath(); g.ellipse(cx, t[1] + hr, hr * .85, hr, 0, 0, 6.283); g.fill(); // head
-    g.beginPath(); // shoulders, rounded, down to the hips
-    g.moveTo(cx - sh * .35, neck); g.quadraticCurveTo(cx - sh, neck, cx - sh, neck + H3 * .08);
-    g.lineTo(b[0] - hip, t[1] + H3 * .55); g.lineTo(b[0] + hip, t[1] + H3 * .55); g.lineTo(cx + sh, neck + H3 * .08);
-    g.quadraticCurveTo(cx + sh, neck, cx + sh * .35, neck); g.closePath(); g.fill();
-    const arm = (x0, dx) => { g.beginPath(); g.moveTo(x0, neck + H3 * .06); g.lineTo(x0 + dx, t[1] + H3 * .5); g.lineWidth = Math.max(1, u * .08); g.strokeStyle = `rgba(9,9,12,${a})`; g.lineCap = 'round'; g.stroke(); };
-    arm(cx - sh * .92, p.pose === 2 ? -u * .12 : -u * .02); arm(cx + sh * .92, p.pose === 2 ? u * .05 : u * .03);
-    if (p.pose === 1) { // sitting on a bonnet: thighs forward, shins hanging
-      g.fillRect(b[0] - hip, t[1] + H3 * .52, hip * 2, H3 * .14);
-      g.fillRect(b[0] - hip * .9, t[1] + H3 * .6, hip * .7, H3 * .5); g.fillRect(b[0] + hip * .2, t[1] + H3 * .6, hip * .7, H3 * .5);
-    } else { g.beginPath(); // two legs with a gap, slightly apart at the feet
-      g.moveTo(b[0] - hip, t[1] + H3 * .54); g.lineTo(b[0] - hip * 1.05, b[1]); g.lineTo(b[0] - hip * .2, b[1]); g.lineTo(b[0] - hip * .05, t[1] + H3 * .62);
-      g.lineTo(b[0] + hip * .05, t[1] + H3 * .62); g.lineTo(b[0] + hip * .2, b[1]); g.lineTo(b[0] + hip * 1.05, b[1]); g.lineTo(b[0] + hip, t[1] + H3 * .54); g.closePath(); g.fill(); }
-    g.fillStyle = hexA(p.top < .33 ? '#2fe3ff' : p.top < .66 ? '#ff8a3d' : '#ff3d8b', .4 * a); // rim light on the shoulders
-    g.fillRect(cx - sh * .8, neck, sh * 1.6, Math.max(1, H3 * .018));
-  }
-  function drawPlazaLamp(l, z) { // tall lamp post with a warm pool of light
-    const a = 1 - fogA(z); if (a < .05) return;
-    const b = P(l.x, 0, z), t = P(l.x, 7.5, z), u = Math.abs(P(l.x + 1, 0, z)[0] - b[0]);
-    g.fillStyle = `rgba(14,14,16,${a})`; g.fillRect(b[0] - u * .05, t[1], u * .1, b[1] - t[1]); g.fillRect(t[0] - u * .35, t[1], u * .7, u * .12);
-    const r = u * 3.2, lg = g.createRadialGradient(t[0], t[1], 0, t[0], t[1], r);
-    lg.addColorStop(0, `rgba(255,214,150,${.55 * a})`); lg.addColorStop(.12, `rgba(255,190,120,${.2 * a})`); lg.addColorStop(1, 'rgba(255,170,90,0)');
-    g.fillStyle = lg; g.fillRect(t[0] - r, t[1] - r, r * 2, r * 2);
   }
   function roundRect(x, y, w, h, r) { g.beginPath(); g.moveTo(x + r, y); g.arcTo(x + w, y, x + w, y + h, r); g.arcTo(x + w, y + h, x, y + h, r); g.arcTo(x, y + h, x, y, r); g.arcTo(x, y, x + w, y, r); g.closePath(); }
 
