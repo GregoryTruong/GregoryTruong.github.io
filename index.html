@@ -1121,7 +1121,7 @@ footer { position: relative; z-index: 2; text-align: center; padding: 0 16px 12p
   let intro = scrollY < innerHeight * .5 && !location.hash;
   document.documentElement.classList.toggle('intro', intro);
   function endIntro() { if (!intro) return; intro = false; document.documentElement.classList.remove('intro'); }
-  const go = () => { const was = intro; endIntro(); if (scrollY < innerHeight * .5) setTimeout(() => document.getElementById('about').scrollIntoView({ behavior: reduce ? 'auto' : 'smooth' }), was && !reduce ? 1400 : 0); }; // a moment to pull out of the parking spot first
+  const go = () => { const was = intro; endIntro(); if (scrollY < innerHeight * .5) setTimeout(() => { if (scrollY < innerHeight * .5 && !game.on) document.getElementById('about').scrollIntoView({ behavior: reduce ? 'auto' : 'smooth' }); }, was && !reduce ? 1400 : 0); }; // a moment to pull out of the parking spot first
   document.getElementById('startSound').addEventListener('click', () => { setSound(true); go(); });
   document.getElementById('startQuiet').addEventListener('click', () => { setSound(false); go(); });
   // any jump (quick links, route, car screen) or a scroll attempt also starts the drive, so nothing is ever locked
@@ -1286,12 +1286,12 @@ footer { position: relative; z-index: 2; text-align: center; padding: 0 16px 12p
   const kiosks = [ // free-standing food stalls; the lit serving window faces the lane
     { x: -11.5, z: 20, w: 3.2, d: 2.4, word: 'BÁNH MÌ', color: '#ffc23d' },
     { x: -12, z: 33, w: 3.2, d: 2.4, word: 'PHỞ 24H', color: '#ff8a3d' },
-    { x: 12.6, z: 27, w: 3.2, d: 2.4, word: 'CÀ PHÊ', color: '#2fe3ff' }
+    { x: 12.6, z: 27, w: 3.2, d: 2.4, word: 'BÁNH XÈO', color: '#2fe3ff' }
   ];
   const planters = [{ x: -6.2, z: 41, w: 2.4, d: 5 }, { x: 14.2, z: 15, w: 2.4, d: 4.4 }, { x: 10.4, z: 45, w: 2.6, d: 4.6 }];
   const lampsP = [{ x: -2.4, z: 24 }, { x: 6.4, z: 38 }];
   const parkedCars = [ // x, z, heading (0 = facing the exit), paint, underglow
-    { x: -3.8, z: 13, h: .04, c: [26, 74, 78] },
+    { x: -4.6, z: 20, h: .04, c: [26, 74, 78] },
     { x: -7.6, z: 12, h: .55, c: [170, 78, 28], glow: '#ff8a3d' },
     { x: 7.6, z: 8.5, h: -.5, c: [132, 138, 146] },
     { x: 12, z: 11.5, h: .25, c: [70, 40, 118], glow: '#ff3d8b' },
@@ -1926,6 +1926,8 @@ footer { position: relative; z-index: 2; text-align: center; padding: 0 16px 12p
       g.fillStyle = `rgba(214,161,92,${.5 * (1 - fogA(z))})`;
       quad([P(1.45, 0, z), P(1.45, 0, z + 2.2), P(1.75, 0, z + 2.2), P(1.75, 0, z)]); quad([P(.9, 0, z + 2.1), P(1.6, 0, z + 3.4), P(2.3, 0, z + 2.1)]); }
     for (const lx of [BAYX - 1.4, BAYX + 1.4]) flat(lx - .06, start + .8, lx + .06, start + 7, `rgba(214,161,92,${.55})`); // your own bay
+    parkedCars.forEach(c => { if (zOf(c, 0, -2.6, start) < zA + .3) return; // dark contact shadow so the cars sit on the ground
+      g.fillStyle = `rgba(4,5,8,${.75 * (1 - fogA(start + c.z))})`; quad([[-1.05, 2.4], [-1.05, -2.4], [1.05, -2.4], [1.05, 2.4]].map(([lx, lz]) => pz(c, lx, 0, lz, start))); });
     // parking bays: three painted sides around each parked car
     parkedCars.forEach(c => {
       const a = .5 * (1 - fogA(start + c.z)); if (a < .03 || start + c.z < zA + 2) return;
@@ -1939,9 +1941,7 @@ footer { position: relative; z-index: 2; text-align: center; padding: 0 16px 12p
       const x = sh.side * PW, z1 = Math.max(zA, start + sh.a), z2 = start + sh.a + sh.len; if (z2 <= z1) return;
       const a = 1 - fogA((z1 + z2) / 2), k = sh.shut ? .35 : 1;
       g.fillStyle = hexA(sh.glass, .07 * a * k); quad([P(x, 0, z1), P(x - sh.side * 4.5, 0, z1), P(x - sh.side * 4.5, 0, z2), P(x, 0, z2)]);
-      const r0 = P(x, 0, (z1 + z2) / 2), r1 = P(x, -2.6, (z1 + z2) / 2), rg = g.createLinearGradient(0, r0[1], 0, r1[1]); // mirrored storefront, fading out
-      rg.addColorStop(0, hexA(sh.glass, .2 * a * k)); rg.addColorStop(1, hexA(sh.glass, 0));
-      g.fillStyle = rg; quad([P(x, 0, z1), P(x, -2.6, z1), P(x, -2.6, z2), P(x, 0, z2)]);
+      for (const [y0, y1, al] of [[0, -1, .15], [-1, -2.2, .06]]) { g.fillStyle = hexA(sh.glass, al * a * k); quad([P(x, y0, z1), P(x, y1, z1), P(x, y1, z2), P(x, y0, z2)]); } // mirrored storefront, fading out
       g.fillStyle = hexA(sh.color, .1 * a); quad([P(x, -3.4, z1), P(x, -4.1, z1), P(x, -4.1, z2), P(x, -3.4, z2)]);
     });
     const zm = start + PD;
@@ -1961,8 +1961,8 @@ footer { position: relative; z-index: 2; text-align: center; padding: 0 16px 12p
       g.fillStyle = hexA(kk.color, .1 * a); quad([P(x, 0, z - 1.6), P(x - Math.sign(kk.x) * 4, 0, z - 2.2), P(x - Math.sign(kk.x) * 4, 0, z + 2.2), P(x, 0, z + 1.6)]); });
     parkedCars.forEach(c => { const z = zOf(c, 0, -2.25, start); if (z < zA + 2 || Math.abs(Math.cos(c.h)) < .6) return; const a = 1 - fogA(z);
       const t = pz(c, 0, .7, -2.25, start), b = pz(c, 0, -1.4, -2.25, start), w = Math.abs(pz(c, .9, 0, -2.25, start)[0] - pz(c, -.9, 0, -2.25, start)[0]);
-      const y0 = pz(c, 0, 0, -2.25, start)[1], rg = g.createLinearGradient(0, y0, 0, b[1]); rg.addColorStop(0, `rgba(255,46,66,${.14 * a})`); rg.addColorStop(1, 'rgba(255,46,66,0)');
-      g.fillStyle = rg; for (const f of [-.42, .3]) g.fillRect(t[0] + w * f, y0, w * .12, b[1] - y0); });
+      const y0 = pz(c, 0, 0, -2.25, start)[1]; g.fillStyle = `rgba(255,46,66,${.1 * a})`;
+      for (const f of [-.42, .3]) { g.fillRect(t[0] + w * f, y0, w * .12, (b[1] - y0) * .5); g.fillRect(t[0] + w * f, y0, w * .12, b[1] - y0); } });
     parkedCars.forEach(c => { if (!c.glow) return; const z = start + c.z; if (z < zA + 3) return; const a = 1 - fogA(z);
       g.fillStyle = hexA(c.glow, .22 * a); const p = [[-1.6, 2.7], [-1.6, -2.7], [1.6, -2.7], [1.6, 2.7]].map(([lx, lz]) => pz(c, lx, 0, lz, start)); quad(p); });
     g.restore();
@@ -2017,9 +2017,7 @@ footer { position: relative; z-index: 2; text-align: center; padding: 0 16px 12p
       Q(0, .08, z1, z2, hexA(sh.glass, .5 * a));
     } else {
       // warm room behind the glass, then shelves, people inside, and the window frames
-      const gl = P(x, 3, (z1 + z2) / 2), gb = P(x, 0, (z1 + z2) / 2), gr = g.createLinearGradient(0, gl[1], 0, gb[1]);
-      gr.addColorStop(0, hexA(sh.glass, .95 * a)); gr.addColorStop(1, hexA(sh.glass, .55 * a));
-      Q(0, 3, z1, z2, gr);
+      Q(0, 3, z1, z2, hexA(sh.glass, .9 * a)); Q(0, 1, z1, z2, `rgba(40,24,18,${.3 * a})`); // lit room, a little darker low down
       for (const y of [.9, 1.7]) Q(y, y + .12, z1 + .3, z2 - .3, `rgba(40,28,22,${.45 * a})`);
       for (let zz = start + sh.a + 1.6; zz < z2 - 1; zz += 3.1 + (sh.a % 3)) { if (zz < z1) continue; // shoppers seen through the window
         const b = P(x + s * .8, 0, zz), t = P(x + s * .8, 1.65, zz), w = Math.abs(P(x + s * .8, 0, zz + .45)[0] - b[0]) + (t[1] - b[1]) * -.12;
@@ -2042,6 +2040,7 @@ footer { position: relative; z-index: 2; text-align: center; padding: 0 16px 12p
       const bz = start + sh.a + 1.2; if (bz < zA + 1) return;
       const ba = 1 - fogA(bz), n = [...sh.blade].length, y0 = 6, y1 = y0 + 1.7 * n + .6;
       const p0 = P(x, y0, bz), p1 = P(x + s * 1.3, y0, bz), p2 = P(x + s * 1.3, y1, bz), p3 = P(x, y1, bz);
+      if (Math.abs(p1[0] - p0[0]) < 7) return; // seen edge-on: an unreadable sliver
       g.fillStyle = `rgba(10,10,11,${.95 * ba})`; quad([p0, p1, p2, p3]);
       const cx = (p0[0] + p1[0]) / 2, cs = Math.abs(p1[0] - p0[0]) * .8;
       if (cs > 5) { g.font = `700 ${cs}px ${CJK}`; g.textAlign = 'center'; g.textBaseline = 'middle';
@@ -2081,11 +2080,9 @@ footer { position: relative; z-index: 2; text-align: center; padding: 0 16px 12p
         g.fillStyle = hexA('#ffd59a', .95 * (1 - a)); quad(onFace(pts, .12, .88, .45, .9));
         g.fillStyle = `rgba(60,36,24,${.6 * (1 - a)})`; quad(onFace(pts, .12, .88, .45, .52)); // counter
         g.fillStyle = `rgba(40,26,20,${.8 * (1 - a)})`; quad(onFace(pts, .55, .7, .52, .82)); // the cook
-        g.fillStyle = hexA(kk.color, .9 * (1 - a)); quad(onFace(pts, 0, 1, .94, 1));
-      }
-      if (name === 'back' || name === face) { // menu sign above the window
-        const p = onFace(pts, .1, .9, .94, .94), fs = Math.abs(pts[0][1] - pts[3][1]) * .3;
-        if (name === face && fs > 4) { g.font = `700 ${fs}px ${CJK}`; g.textAlign = 'center'; g.textBaseline = 'middle'; const top = onFace(pts, .5, .5, 1.22, 1.22)[0]; neonText(kk.word, top[0], top[1], fs, kk.color, .95 * (1 - a), Math.abs(p[1][0] - p[0][0]) * 1.2); g.textBaseline = 'alphabetic'; }
+        g.fillStyle = `rgba(8,8,10,${.95 * (1 - a)})`; quad(onFace(pts, 0, 1, .92, 1)); // fascia board over the window
+        const mid = onFace(pts, .5, .5, .96, .96)[0], ends = onFace(pts, .06, .94, .96, .96), fs = Math.abs(pts[0][1] - pts[3][1]) * .085;
+        if (fs > 4) { g.font = `700 ${fs}px ${CJK}`; g.textAlign = 'center'; g.textBaseline = 'middle'; neonText(kk.word, mid[0], mid[1], fs, kk.color, .95 * (1 - a), Math.abs(ends[1][0] - ends[0][0])); g.textBaseline = 'alphabetic'; }
       }
     });
     for (let i = 0; i < 3; i++) { // stools in front of the counter
@@ -2109,25 +2106,26 @@ footer { position: relative; z-index: 2; text-align: center; padding: 0 16px 12p
   }
   function drawParked(c, start) { // a parked car: low body, glass cabin, wheels, and lights on whichever end you can see
     const paint = c.c, glassC = [14, 20, 30];
-    const ell = (pts, u, r) => { const q = onFace(pts, u - r, u + r, 0, .72), cx = (q[0][0] + q[1][0]) / 2, cy = (q[0][1] + q[3][1]) / 2;
+    const ell = (pts, u, r) => { const q = onFace(pts, u - r, u + r, -.16, .8), cx = (q[0][0] + q[1][0]) / 2, cy = (q[0][1] + q[3][1]) / 2;
       g.beginPath(); g.ellipse(cx, cy, Math.max(.5, Math.abs(q[1][0] - q[0][0]) / 2), Math.max(.5, Math.abs(q[3][1] - q[0][1]) / 2), 0, 0, 6.283); g.fill(); };
-    drawBox(c, start, 1.86, 4.5, .26, .86, paint, { top: 1.25, back: .78, fwd: .78, left: .62, right: .62 }, (name, pts, a) => {
+    const zc = zOf(c, 0, 0, start), small = zc > NEAR && F / zc < 30; // far away: skip the fine trim nobody can see
+    drawBox(c, start, 1.86, 4.5, .12, .86, paint, { top: 1.25, back: .78, fwd: .78, left: .62, right: .62 }, (name, pts, a) => {
       const k = 1 - a;
-      g.fillStyle = `rgba(8,8,10,${.8 * k})`; quad(onFace(pts, 0, 1, 0, .26)); // bumper and sills
+      if (!small) { g.fillStyle = `rgba(8,8,10,${.8 * k})`; quad(onFace(pts, 0, 1, 0, .3)); } // bumper and sills
       if (name === 'back') { g.fillStyle = `rgba(255,46,66,${.95 * k})`; quad(onFace(pts, .03, .97, .62, .76)); g.fillStyle = `rgba(20,20,24,${.9 * k})`; quad(onFace(pts, .32, .68, .3, .55)); } // light bar and plate
       if (name === 'fwd') { g.fillStyle = `rgba(235,240,255,${.8 * k})`; quad(onFace(pts, .05, .28, .58, .74)); quad(onFace(pts, .72, .95, .58, .74)); }
       if (name === 'left' || name === 'right') {
         g.fillStyle = `rgba(4,4,6,${k})`; ell(pts, .19, .085); ell(pts, .8, .085); // wheels
-        g.fillStyle = `rgba(255,255,255,${.12 * k})`; quad(onFace(pts, .04, .96, .9, 1)); // shoulder line catching the light
+        if (!small) { g.fillStyle = `rgba(255,255,255,${.12 * k})`; quad(onFace(pts, .04, .96, .9, 1)); } // shoulder line catching the light
       }
-      if (name === 'top') { g.fillStyle = `rgba(255,255,255,${.08 * k})`; quad(onFace(pts, .1, .9, .1, .9)); }
+      if (name === 'top' && !small) { g.fillStyle = `rgba(255,255,255,${.08 * k})`; quad(onFace(pts, .1, .9, .1, .9)); }
     });
     const cab = { x: c.x - Math.sin(c.h) * .3, z: c.z - Math.cos(c.h) * .3, h: c.h };
     drawBox(cab, start, 1.62, 2.5, .86, 1.32, glassC, { top: 1, back: 1.3, fwd: 1.3, left: 1.1, right: 1.1 }, (name, pts, a) => {
       const k = 1 - a;
       g.fillStyle = shadeRGB(paint, name === 'top' ? 1.25 : .6, a);
       if (name === 'top') quad(pts);
-      else if (name === 'left' || name === 'right') { quad(onFace(pts, .47, .53, 0, 1)); quad(onFace(pts, 0, 1, .9, 1)); g.fillStyle = `rgba(120,200,255,${.1 * k})`; quad(onFace(pts, .1, .4, .2, .85)); }
+      else if (name === 'left' || name === 'right') { quad(onFace(pts, .47, .53, 0, 1)); quad(onFace(pts, 0, 1, .9, 1)); if (small) return; g.fillStyle = `rgba(120,200,255,${.1 * k})`; quad(onFace(pts, .1, .4, .2, .85)); }
       else quad(onFace(pts, 0, 1, .88, 1));
     }, .84, .62);
   }
