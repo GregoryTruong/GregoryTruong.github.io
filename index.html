@@ -101,6 +101,7 @@ a { color: var(--ambient); }
 :root { --ch: clamp(150px, 25vh, 230px); --hh: calc(70px + 7vh + env(safe-area-inset-top, 0px)); --pw: clamp(14px, calc((100vw - 1080px) / 2 - 2px), 170px); }
 .cabin { position: fixed; inset: 0; z-index: 4; pointer-events: none; }
 .cabin .defs { position: absolute; }
+.glassedge { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
 .roof { position: absolute; top: 0; left: 0; right: 0; height: var(--hh); }
 .roof svg { position: absolute; inset: 0; width: 100%; height: 100%; display: block; overflow: visible; }
 .stars { position: absolute; inset: 0 0 34% 0; overflow: hidden; }
@@ -449,25 +450,26 @@ footer { position: relative; z-index: 2; text-align: center; padding: 0 16px 12p
     <div class="smir"><canvas class="mir" data-src="l"></canvas></div>
     <svg viewBox="0 0 100 100" preserveAspectRatio="none">
       <path d="M0 0 H6 V100 H0 Z" fill="#060709"/>
-      <path d="M6 0 H72 L40 100 H6 Z" fill="rgba(6,9,14,.42)"/>
-      <path d="M6 0 H72 L40 100 H6 Z" fill="url(#glassL)"/>
-      <path d="M70 0 H100 L74 100 H38 Z" fill="url(#pillarL)"/>
-      <path d="M100 0 L74 100" stroke="rgba(232,228,220,.16)" stroke-width="1" vector-effect="non-scaling-stroke"/>
-      <path class="amb" d="M97.6 0 L71.6 100" stroke-width="1.5" stroke-opacity=".5" vector-effect="non-scaling-stroke"/>
-      <path d="M70 0 L38 100" stroke="rgba(0,0,0,.6)" stroke-width="2" vector-effect="non-scaling-stroke"/>
+      <path d="M6 0 H72 C 70 40, 58 75, 40 100 H6 Z" fill="rgba(6,9,14,.42)"/>
+      <path d="M6 0 H72 C 70 40, 58 75, 40 100 H6 Z" fill="url(#glassL)"/>
+      <path d="M70 0 H100 C 99 40, 90 75, 74 100 H38 C 56 75, 68 40, 70 0 Z" fill="url(#pillarL)"/>
+      <path d="M100 0 C 99 40, 90 75, 74 100" fill="none" stroke="rgba(232,228,220,.16)" stroke-width="1" vector-effect="non-scaling-stroke"/>
+      <path class="amb" fill="none" d="M97.6 0 C 96.6 40, 87.6 75, 71.6 100" stroke-width="1.5" stroke-opacity=".5" vector-effect="non-scaling-stroke"/>
+      <path d="M70 0 C 68 40, 56 75, 38 100" fill="none" stroke="rgba(0,0,0,.6)" stroke-width="2" vector-effect="non-scaling-stroke"/>
     </svg>
   </div>
   <div class="side r">
     <div class="smir"><canvas class="mir" data-src="r"></canvas></div>
     <svg viewBox="0 0 100 100" preserveAspectRatio="none">
       <path d="M94 0 H100 V100 H94 Z" fill="#060709"/>
-      <path d="M20 0 H94 V100 H52 Z" fill="rgba(6,9,14,.42)"/>
-      <path d="M20 0 H94 V100 H52 Z" fill="url(#glassR)"/>
-      <path d="M0 0 H22 L54 100 H34 Z" fill="url(#pillarR)"/>
-      <path d="M0 0 L34 100" stroke="rgba(232,228,220,.14)" stroke-width="1" vector-effect="non-scaling-stroke"/>
-      <path class="amb" d="M2 0 L35.6 100" stroke-width="1.2" stroke-opacity=".4" vector-effect="non-scaling-stroke"/>
+      <path d="M20 0 H94 V100 H52 C 34 75, 22 40, 20 0 Z" fill="rgba(6,9,14,.42)"/>
+      <path d="M20 0 H94 V100 H52 C 34 75, 22 40, 20 0 Z" fill="url(#glassR)"/>
+      <path d="M0 0 H22 C 24 40, 36 75, 54 100 H34 C 12 75, 1 40, 0 0 Z" fill="url(#pillarR)"/>
+      <path d="M0 0 C 1 40, 12 75, 34 100" fill="none" stroke="rgba(232,228,220,.14)" stroke-width="1" vector-effect="non-scaling-stroke"/>
+      <path class="amb" fill="none" d="M2 0 C 3 40, 14 75, 35.6 100" stroke-width="1.2" stroke-opacity=".4" vector-effect="non-scaling-stroke"/>
     </svg>
   </div>
+  <svg class="glassedge" id="glassEdge" aria-hidden="true"></svg>
   <div class="roof">
     <svg viewBox="0 0 1000 100" preserveAspectRatio="none">
       <path d="M0 0 H1000 V100 C 820 62, 180 62, 0 100 Z" fill="url(#fabric)"/>
@@ -1137,7 +1139,7 @@ footer { position: relative; z-index: 2; text-align: center; padding: 0 16px 12p
   /* ---------- scene ---------- */
   const cv = document.getElementById('scene'), g = cv.getContext('2d');
   let W, H, DPR, horizon, F, phone, skyCv, skyTowers = [];
-  const NEONS = ['#ff3b30', '#ff8a3d', '#2fe3ff', '#fff1e0', '#ff3d8b', '#5cf08c', '#ffc23d']; // colours real neon gas and phosphor tubes make
+  const NEONS = ['#ff3b30', '#ff8a3d', '#2fe3ff', '#fff1e0', '#ff3d8b', '#5cf08c', '#ffc23d', '#9d6bff', '#4f8bff', '#b36bff']; // colours real neon gas and phosphor tubes make
   // Saigon at night: short words stack on vertical blade signs, longer ones go on boards
   const CN = ['PHỞ', 'BIA', 'CÀ PHÊ', 'KARAOKE', 'BÚN BÒ', 'CƠM', 'TRÀ', 'CHỢ', 'NHÀ NGHỈ', 'TOÁN', 'NHẠC', 'XE', 'VÀNG', 'ĐÊM', 'SÀI GÒN', 'MỞ CỬA'];
   const EN = ['CÀ PHÊ SỮA ĐÁ', 'BÁNH MÌ', 'CƠM TẤM', 'HỦ TIẾU', 'KHÁCH SẠN', 'CHỢ ĐÊM', 'TIỆM VÀNG', 'CHỨNG KHOÁN', 'MỞ CỬA 24H', 'R² 0.93', 'Σ', '∫ dx'];
@@ -1187,11 +1189,34 @@ footer { position: relative; z-index: 2; text-align: center; padding: 0 16px 12p
   let YAW = 0, pullT = 1; // YAW turns the view a little while you pull out of the parking spot
   const P = (x, y, z) => [W / 2 - YAW * F + (x + bend(z) - CAMX) * F / z, horizon + (CAMH - y) * F / z];
   const fogA = z => Math.min(1, Math.pow(z / FAR, .65) * 1.12);
-  function mixFog(r, gg, b, a) { const fr = 26, fg = 22, fb = 32; return `rgb(${(r + (fr - r) * a) | 0},${(gg + (fg - gg) * a) | 0},${(b + (fb - b) * a) | 0})`; }
+  function mixFog(r, gg, b, a) { const fr = 24, fg = 22, fb = 40; return `rgb(${(r + (fr - r) * a) | 0},${(gg + (fg - gg) * a) | 0},${(b + (fb - b) * a) | 0})`; }
   function quad(p) { g.beginPath(); g.moveTo(p[0][0], p[0][1]); for (let i = 1; i < p.length; i++) g.lineTo(p[i][0], p[i][1]); g.closePath(); g.fill(); }
 
   let dprCap = 2;
+  // the windshield's edge: rounded corners where the glass meets the pillars, roof and dash, and the dotted black frit band real windshields have
+  function layoutGlass() {
+    const el = document.getElementById('glassEdge'); if (!el) return;
+    const cs = getComputedStyle(document.documentElement), px = v => { const t = document.createElement('div'); t.style.cssText = `position:absolute;visibility:hidden;width:${v}`; document.body.appendChild(t); const w = t.getBoundingClientRect().width; t.remove(); return w; };
+    const VW = innerWidth, VH = innerHeight, pw = px('var(--pw)'), hh = px('var(--hh)'), ch = px('var(--ch)');
+    const h = VH - (ch - 38), R = Math.max(16, Math.min(110, Math.min(VW, VH) * .09));
+    const pil = t => { const u = 1 - t, x = u * u * u * 1 + 3 * u * u * t * .99 + 3 * u * t * t * .90 + t * t * t * .74, y = 3 * u * u * t * .4 + 3 * u * t * t * .75 + t * t * t; return [x * pw, y * h]; }; // the pillar's inner edge, same curve as its SVG
+    const roofY = x => { const t = x / VW, u = 1 - t; return hh * (u * u * u + 3 * u * u * t * .62 + 3 * u * t * t * .62 + t * t * t); }; // approximate: x tracks t closely enough here
+    const at = y => { let lo = 0, hi = 1; for (let i = 0; i < 18; i++) { const m = (lo + hi) / 2; pil(m)[1] < y ? lo = m : hi = m; } return pil(lo); };
+    const dashY = VH - ch + ch * .17;
+    const side = mir => { const X = x => mir ? VW - x : x, f = n => n.toFixed(1);
+      const a = at(roofY(pw) + R * 1.3), c = [pw, roofY(pw)], b = [pw + R * 1.5, roofY(pw + R * 1.5)];
+      const d = at(h - R * 1.2), e = pil(1), k = [e[0] + R * 1.6, dashY + 2];
+      const fil = (p, q, r2) => `<path d="M${f(X(p[0]))} ${f(p[1])} L${f(X(q[0]))} ${f(q[1])} L${f(X(r2[0]))} ${f(r2[1])} Q${f(X(q[0]))} ${f(q[1])} ${f(X(p[0]))} ${f(p[1])} Z" fill="#0c0d10"/>`; // the sliver between a sharp corner and a rounded one
+      let o = fil(a, c, b) + fil(d, e, k);
+      let fr = ''; for (let i = 0; i <= 40; i++) { const p = pil(i / 40); fr += (i ? 'L' : 'M') + f(X(p[0] + 7)) + ' ' + f(p[1]); } // frit dots just inside the pillar
+      o += `<path d="${fr}" fill="none" stroke="rgba(0,0,0,${VW < 720 ? .35 : .55})" stroke-width="${VW < 720 ? 2 : 3}" stroke-dasharray="1.5 4.5" stroke-linecap="round"/>`;
+      return o; };
+    let roof = ''; for (let i = 0; i <= 60; i++) { const x = pw + (VW - 2 * pw) * i / 60; roof += (i ? 'L' : 'M') + x.toFixed(1) + ' ' + (roofY(x) + 7).toFixed(1); }
+    el.setAttribute('viewBox', `0 0 ${VW} ${VH}`);
+    el.innerHTML = side(false) + side(true) + `<path d="${roof}" fill="none" stroke="rgba(0,0,0,${VW < 720 ? .3 : .5})" stroke-width="${VW < 720 ? 2 : 3}" stroke-dasharray="1.5 4.5" stroke-linecap="round"/>`;
+  }
   function resize() {
+    layoutGlass();
     DPR = Math.min(devicePixelRatio || 1, dprCap); W = innerWidth; H = innerHeight;
     cv.width = W * DPR; cv.height = H * DPR; g.setTransform(DPR, 0, 0, DPR, 0, 0);
     phone = W < 720; horizon = H * (phone ? .42 : .46); F = Math.max(W, H) * .62;
@@ -1202,7 +1227,7 @@ footer { position: relative; z-index: 2; text-align: center; padding: 0 16px 12p
   function buildGlow() { // light pollution: cyan on one side, pink on the other, fading up into the dark
     lpCv.width = Math.max(1, Math.round(W)); lpCv.height = Math.max(1, Math.round(horizon));
     const c = lpCv.getContext('2d'), hg = c.createLinearGradient(0, 0, W, 0);
-    hg.addColorStop(0, 'rgba(47,227,255,.22)'); hg.addColorStop(.35, 'rgba(47,227,255,.07)'); hg.addColorStop(.5, 'rgba(255,59,48,.04)');
+    hg.addColorStop(0, 'rgba(47,227,255,.22)'); hg.addColorStop(.2, 'rgba(79,139,255,.12)'); hg.addColorStop(.38, 'rgba(110,90,255,.08)'); hg.addColorStop(.5, 'rgba(157,107,255,.09)');
     hg.addColorStop(.65, 'rgba(255,61,139,.09)'); hg.addColorStop(1, 'rgba(255,61,139,.24)');
     c.fillStyle = hg; c.fillRect(0, 0, W, lpCv.height);
     const vg = c.createLinearGradient(0, 0, 0, lpCv.height);
@@ -1211,7 +1236,7 @@ footer { position: relative; z-index: 2; text-align: center; padding: 0 16px 12p
     // the same colours mirrored in the wet road: strongest near the horizon, fading toward the car
     rdCv.width = Math.max(1, Math.round(W)); rdCv.height = Math.max(1, Math.round((H - horizon) * .45)); // drawn 1:1 and only near the horizon, a full-screen blit every frame is slow
     const d = rdCv.getContext('2d'), rh = d.createLinearGradient(0, 0, W, 0);
-    rh.addColorStop(0, 'rgba(47,227,255,.16)'); rh.addColorStop(.38, 'rgba(47,227,255,.05)'); rh.addColorStop(.5, 'rgba(255,59,48,.05)');
+    rh.addColorStop(0, 'rgba(47,227,255,.16)'); rh.addColorStop(.22, 'rgba(79,139,255,.08)'); rh.addColorStop(.5, 'rgba(157,107,255,.07)');
     rh.addColorStop(.62, 'rgba(255,61,139,.06)'); rh.addColorStop(1, 'rgba(255,61,139,.18)');
     d.fillStyle = rh; d.fillRect(0, 0, rdCv.width, rdCv.height);
     const rv = d.createLinearGradient(0, 0, 0, rdCv.height);
@@ -1945,9 +1970,16 @@ footer { position: relative; z-index: 2; text-align: center; padding: 0 16px 12p
     // ambient light reflecting in the lower windshield
     const dashTop = H - Math.min(270, Math.max(170, H * .3)) * (phone ? .6 : 1);
     const pulse = Math.min(1, .75 + .25 * Math.sin(now / 1800) + boost * .4);
-    const rg = g.createLinearGradient(0, dashTop - H * .12, 0, dashTop + 10);
+    const rg = g.createLinearGradient(0, dashTop - H * .14, 0, dashTop + 10), lift = H * .05; // follows the dash's curve, the way it mirrors in curved glass
     rg.addColorStop(0, 'rgba(214,161,92,0)'); rg.addColorStop(1, `rgba(214,161,92,${.06 * pulse})`);
-    g.fillStyle = rg; g.fillRect(0, dashTop - H * .12, W, H * .12 + 10);
+    g.fillStyle = rg; g.beginPath(); g.moveTo(0, dashTop + 10); g.quadraticCurveTo(W / 2, dashTop + 10 - lift * 2, W, dashTop + 10);
+    g.lineTo(W, dashTop - H * .1); g.quadraticCurveTo(W / 2, dashTop - H * .1 - lift * 2, 0, dashTop - H * .1); g.closePath(); g.fill();
+    // the glass wraps round at the sides: darker and bluer at a glancing angle, and a long faint sheen bowing across it
+    for (const [x0, x1] of [[0, W * .16], [W, W * .84]]) { const sg = g.createLinearGradient(x0, 0, x1, 0); sg.addColorStop(0, 'rgba(6,8,20,.5)'); sg.addColorStop(1, 'rgba(6,8,20,0)'); g.fillStyle = sg; g.fillRect(Math.min(x0, x1), 0, W * .16, H); }
+    g.save(); g.globalCompositeOperation = 'lighter'; g.lineCap = 'round';
+    g.beginPath(); g.moveTo(W * .04, H * .7); g.quadraticCurveTo(W * .5, -H * .05, W * .96, H * .7);
+    g.strokeStyle = 'rgba(120,140,220,.025)'; g.lineWidth = H * .09; g.stroke();
+    g.strokeStyle = 'rgba(190,200,240,.04)'; g.lineWidth = 1.5; g.stroke(); g.restore();
     const vg = g.createRadialGradient(W / 2, H * .45, Math.min(W, H) * .3, W / 2, H * .45, Math.max(W, H) * .8);
     vg.addColorStop(0, 'rgba(0,0,0,0)'); vg.addColorStop(1, `rgba(0,0,0,${.55 + boost * .2})`);
     g.fillStyle = vg; g.fillRect(0, 0, W, H);
