@@ -1225,6 +1225,19 @@ footer { position: relative; z-index: 2; text-align: center; padding: 0 16px 12p
     const SW = Math.max(1, Math.ceil(W * 1.6)), SH = Math.max(1, Math.ceil(horizon));
     skyCv = document.createElement('canvas'); skyCv.width = SW; skyCv.height = SH;
     const s = skyCv.getContext('2d'); skyTowers = [];
+    // megatowers far behind everything: stepped crowns lost in smog, light strips, a few giant screens
+    for (let i = 0, x = SW * rnd(.05, .15); i < 7 && x < SW; i++) {
+      const w = rnd(60, 130), h = SH * rnd(.6, .95), top = SH - h, steps = 2 + Math.floor(rnd(0, 3));
+      const hz = s.createLinearGradient(0, top, 0, SH); hz.addColorStop(0, '#0b0d11'); hz.addColorStop(.7, '#14161b'); hz.addColorStop(1, '#2a2226');
+      s.fillStyle = hz; let cw = w, cx = x, cy = top;
+      for (let k = 0; k < steps; k++) { const sh = (SH - top) * (k === steps - 1 ? 1 : rnd(.08, .16)); s.fillRect(cx, cy, cw, SH - cy); cy += sh; const nw = cw * rnd(1.12, 1.3); cx -= (nw - cw) / 2; cw = nw; }
+      for (let y = top + 6; y < SH; y += 5) if (Math.random() < .5) { s.fillStyle = hexA(pick(['#ffcf8a', '#cfe6dc', '#8fb4ff']), rnd(.05, .16)); s.fillRect(x + 3, y, w - 6, 1); } // floors of lit offices
+      if (Math.random() < .7) { s.fillStyle = hexA(pick(NEONS), .55); s.fillRect(x, top, 1.5, h * rnd(.3, .7)); s.fillRect(x + w - 1.5, top, 1.5, h * rnd(.2, .6)); } // edge strips
+      if (Math.random() < .55) { const sw = w * .7, shh = sw * rnd(.5, .9), sy = top + h * rnd(.2, .45); s.fillStyle = hexA(pick(NEONS), .18); s.fillRect(x + (w - sw) / 2, sy, sw, shh); s.fillStyle = hexA('#ffffff', .05); s.fillRect(x + (w - sw) / 2, sy, sw, shh * .35); } // giant screen
+      s.fillStyle = '#0b0d11'; s.fillRect(x + w / 2 - .75, top - rnd(20, 50), 1.5, 50); // spire
+      skyTowers.push({ x: x + w / 2, top: top - 20, w, color: pick(NEONS), word: '', mega: true });
+      x += w + rnd(60, 220);
+    }
     for (const layer of [0, 1]) {
       let x = -10;
       while (x < SW) {
@@ -1259,9 +1272,18 @@ footer { position: relative; z-index: 2; text-align: center; padding: 0 16px 12p
     const lit = []; for (let i = 0; i < cols * rows; i++) lit.push(Math.random() < .24 ? (Math.random() < .5 ? 0 : Math.random() < .45 ? 3 : Math.random() < .7 ? 1 : 2) : -1);
     const stains = []; for (let i = 0; i < 3; i++) if (Math.random() < .6) stains.push({ z: rnd(0, depth - 1), w: rnd(.3, 1.2), top: rnd(h * .4, h) });
     const b = { side, z, depth, h, x: side * off, cols, rows, lit, stains, shade: rnd(.75, 1.2), shop: Math.random() < .6 ? { a: rnd(0, depth * .4), b: rnd(depth * .5, depth), c: Math.random() < .7 ? '#ffbf7a' : pick(NEONS) } : null };
-    if (Math.random() < .8) { const word = pick(CN); b.blade = { word, n: [...word].length, color: pick(NEONS), zOff: rnd(.6, depth * .5), y0: rnd(4, 14), flick: 0, big: Math.random() < .35 }; }
+    if (Math.random() < .65) { const word = pick(CN); b.blade = { word, n: [...word].length, color: pick(NEONS), zOff: rnd(.6, depth * .5), y0: rnd(4, 14), flick: 0, big: Math.random() < .35 }; }
     if (Math.random() < .5) b.board = { text: pick(EN), color: pick(NEONS), y0: rnd(h * .35, h * .75) };
     b.tint = b.blade ? b.blade.color : b.board ? b.board.color : pick(NEONS);
+    // megacity massing: tall blocks step back above a podium, some carry a light strip on their corner, a mast, or a giant ad screen
+    b.h0 = h; if (h > 30 && Math.random() < .7) { b.h0 = h * rnd(.5, .72); b.tier = { inset: rnd(3, 7), za: rnd(0, depth * .25), zb: depth - rnd(0, depth * .25) }; }
+    b.strip = Math.random() < .4 ? pick(NEONS) : null; b.mast = Math.random() < .55 ? rnd(4, 12) : 0; b.ph = Math.random() * 6.283;
+    // giant ad screen across several floors, low enough to see from the road; the blade sign moves just past it so neither covers the other
+    const sl = Math.min(rnd(8, 13), depth * .6), sh = rnd(7, 11);
+    if (b.h0 > 5 + sh + 3 && Math.random() < .5) {
+      b.screen = { ya: 5, yb: 5 + sh, za: rnd(.3, 1.2), len: sl, text: pick(EN), color: pick(NEONS), bg: pick(NEONS) }; b.board = null;
+      if (b.blade) { const zb = b.screen.za + sl + 1; if (zb < depth - .5) b.blade.zOff = zb; else b.blade = null; }
+    }
     return b;
   }
   // the plaza you start parked in: a late-night car meet. Shopfronts on three sides, food kiosks, planters,
@@ -1313,6 +1335,7 @@ footer { position: relative; z-index: 2; text-align: center; padding: 0 16px 12p
   for (const side of [-1, 1]) { let z = intro ? PD + 2 : 4; while (z < FAR) { const b = makeBld(side, z); if (intro && z < PD + 40) b.blade = null; blds.push(b); z += b.depth + rnd(1.5, 7); } }
   // overhead sign gantries, sodium street lamps, steam vents and overhead cables
   const gantries = []; for (let z = 60; z < FAR; z += 140) gantries.push({ z });
+  const bridges = []; for (let z = 100; z < FAR; z += 95) bridges.push({ z, y: rnd(16, 30) }); // skybridges strung across the road between towers
   const lamps = []; for (let z = 8; z < FAR; z += 28) { lamps.push({ side: 1, z }); lamps.push({ side: -1, z: z + 14 }); }
   const vents = []; for (let z = 20; z < FAR; z += rnd(40, 80)) vents.push({ z, x: (Math.random() < .5 ? -1 : 1) * rnd(7.2, 8.6), ph: Math.random() });
   const wires = []; for (let z = 12; z < FAR; z += rnd(18, 40)) wires.push({ z, y1: rnd(9, 16), y2: rnd(9, 16) });
@@ -1481,7 +1504,7 @@ footer { position: relative; z-index: 2; text-align: center; padding: 0 16px 12p
     skyTowers.forEach((t, i) => {
       const x = sx + t.x, blink = .5 + .5 * Math.sin(now / 500 + i);
       g.fillStyle = `rgba(255,60,80,${blink})`; g.fillRect(x - 1.5, t.top - 3, 3, 3);
-      if (i % 4 === 0) { // rooftop neon sign
+      if (i % 4 === 0 && t.word) { // rooftop neon sign
         const fs = Math.max(10, t.w * .5), a = Math.random() < .01 ? .15 : .66;
         g.font = `700 ${fs}px ${CJK}`; g.textAlign = 'center';
         [...t.word].forEach((ch, k) => neonText(ch, x, t.top + fs * (1.3 + k * 1.05), fs, t.color, a * 1.5));
@@ -1543,7 +1566,7 @@ footer { position: relative; z-index: 2; text-align: center; padding: 0 16px 12p
 
     // advance objects
     blds.forEach(b => b.z -= dz); plaza.end -= dz;
-    gantries.forEach(l => l.z -= dz); lamps.forEach(l => l.z -= dz); vents.forEach(v => v.z -= dz); wires.forEach(w => w.z -= dz);
+    gantries.forEach(l => l.z -= dz); bridges.forEach(l => l.z -= dz); lamps.forEach(l => l.z -= dz); vents.forEach(v => v.z -= dz); wires.forEach(w => w.z -= dz);
     const loop = (arr, span) => { const mx = Math.max(...arr.map(o => o.z)); arr.forEach(o => { if (o.z < NEAR) o.z = mx + span; }); };
     loop(lamps, 14); loop(vents, rnd(40, 80)); loop(wires, rnd(18, 40));
     cars.forEach(c => { if (c.game) c.z -= c.onc ? dz + c.v * dt : dz - c.v * dt; else if (c.onc) c.z -= dz + c.v * dt; else c.z += c.v * dt * .5 - boost * dz * .6; });
@@ -1554,11 +1577,13 @@ footer { position: relative; z-index: 2; text-align: center; padding: 0 16px 12p
     }
     const gMax = Math.max(...gantries.map(l => l.z));
     gantries.forEach(l => { if (l.z < NEAR) l.z = gMax + 140; });
+    const bMax = Math.max(...bridges.map(l => l.z)); bridges.forEach(l => { if (l.z < NEAR) { l.z = bMax + rnd(70, 120); l.y = rnd(16, 30); } });
     for (let i = cars.length - 1; i >= 0; i--) if (cars[i].z < NEAR - 2 || cars[i].z > FAR + 5) { if (game.on && cars[i].z < NEAR) passed(cars[i]); cars.splice(i, 1); if (!game.on) spawnCar(false); }
 
     const items = [];
     blds.forEach(b => items.push({ z: b.z, t: 'b', o: b }));
     gantries.forEach(l => items.push({ z: l.z, t: 'g', o: l }));
+    bridges.forEach(l => { if (l.z > plaza.end + 2) items.push({ z: l.z + 3, t: 's', o: l }); });
     cars.forEach(c => { if (c.z > plaza.end + 4) items.push({ z: c.z, t: 'c', o: c }); });
     if (plaza.end > NEAR - 60) addPlazaItems(items);
     const outside = z => z > plaza.end + .5; // street furniture belongs to the road, not inside the square
@@ -1570,6 +1595,7 @@ footer { position: relative; z-index: 2; text-align: center; padding: 0 16px 12p
       if (it.z > FAR) continue;
       if (it.t === 'b') drawBld(it.o, now);
       else if (it.t === 'g') drawGantry(it.o, now);
+      else if (it.t === 's') drawBridge(it.o, now);
       else if (it.t === 'l') drawLamp(it.o);
       else if (it.t === 'v') drawVent(it.o, now);
       else if (it.t === 'w') drawWire(it.o);
@@ -1638,10 +1664,36 @@ footer { position: relative; z-index: 2; text-align: center; padding: 0 16px 12p
     const z1 = Math.max(NEAR, b.z), z2 = b.z + b.depth; if (z2 <= NEAR) return;
     const a = fogA(z1);
     const face = b.x, outer = b.x + b.side * 10;
-    if (b.z > NEAR) { g.fillStyle = mixFog(11 * b.shade, 12 * b.shade, 13 * b.shade, a); quad([P(face, 0, z1), P(face, b.h, z1), P(outer, b.h, z1), P(outer, 0, z1)]); }
+    const h0 = b.h0, t = b.tier, f2 = t ? face + b.side * t.inset : face;
+    if (t) { // the tower stepping back above its podium
+      const ta = Math.max(NEAR, b.z + t.za), tb = b.z + t.zb, at = fogA(ta);
+      if (tb > NEAR) {
+        if (b.z + t.za > NEAR) { g.fillStyle = mixFog(10 * b.shade, 11 * b.shade, 13 * b.shade, at); quad([P(f2, h0, ta), P(f2, b.h, ta), P(outer, b.h, ta), P(outer, h0, ta)]); }
+        g.fillStyle = mixFog(17 * b.shade, 18 * b.shade, 21 * b.shade, at); quad([P(f2, h0, ta), P(f2, b.h, ta), P(f2, b.h, tb), P(f2, h0, tb)]);
+      }
+    }
+    if (b.z > NEAR) { g.fillStyle = mixFog(11 * b.shade, 12 * b.shade, 13 * b.shade, a); quad([P(face, 0, z1), P(face, h0, z1), P(outer, h0, z1), P(outer, 0, z1)]); }
     g.fillStyle = mixFog(20 * b.shade, 21 * b.shade, 22 * b.shade, a);
-    quad([P(face, 0, z1), P(face, b.h, z1), P(face, b.h, z2), P(face, 0, z2)]);
+    quad([P(face, 0, z1), P(face, h0, z1), P(face, h0, z2), P(face, 0, z2)]);
     const wa0 = 1 - a;
+    if (wa0 > .06) { // cladding bands: every few floors a panel of slightly different concrete
+      const rh = b.h / b.rows; g.fillStyle = `rgba(150,160,180,${.035 * wa0})`;
+      for (let y = rh * 3; y < h0 - rh; y += rh * 7) quad([P(face, y, z1), P(face, y + rh * 2, z1), P(face, y + rh * 2, z2), P(face, y, z2)]);
+    }
+    if (wa0 > .06) { // floor slabs and structural columns: the grid that makes it read as a megastructure, one path each
+      const rh = b.h / b.rows, cw = b.depth / b.cols;
+      g.beginPath();
+      for (let y = rh; y < h0; y += rh) { const l = P(face, y, z1), q = P(face, y, z2); g.moveTo(l[0], l[1]); g.lineTo(q[0], q[1]); }
+      if (t) for (let y = h0 + rh; y < b.h; y += rh) { const l = P(f2, y, Math.max(NEAR, b.z + t.za)), q = P(f2, y, b.z + t.zb); if (b.z + t.zb > NEAR) { g.moveTo(l[0], l[1]); g.lineTo(q[0], q[1]); } }
+      g.strokeStyle = `rgba(0,0,0,${.55 * wa0})`; g.lineWidth = Math.max(1, Math.min(3, F / Math.max(z1, 1) * .04)); g.stroke();
+      g.beginPath();
+      for (let c = 2; c < b.cols; c += 2) { const zc = b.z + c * cw; if (zc < NEAR + .3) continue; const lo = P(face, 0, zc), hi = P(face, h0, zc); g.moveTo(lo[0], lo[1]); g.lineTo(hi[0], hi[1]); }
+      g.strokeStyle = `rgba(150,160,175,${.1 * wa0})`; g.stroke();
+      // ledge every fourth floor catching the street light
+      g.beginPath();
+      for (let y = rh * 4; y < h0; y += rh * 4) { const l = P(face, y, z1), q = P(face, y, z2); g.moveTo(l[0], l[1]); g.lineTo(q[0], q[1]); }
+      g.strokeStyle = `rgba(214,170,120,${.1 * wa0})`; g.lineWidth = Math.max(1, Math.abs(P(face, 0, z1)[1] - P(face, .25, z1)[1])); g.stroke();
+    }
     // the sign's colour washing over the wall it hangs from
     if (b.blade && wa0 > .06) {
       const bl = b.blade, zs = b.z + bl.zOff;
@@ -1677,10 +1729,55 @@ footer { position: relative; z-index: 2; text-align: center; padding: 0 16px 12p
         const wa = 1 - fogA(za); if (wa < .04) continue;
         for (let r = 1; r < b.rows; r++) {
           const s = b.lit[c * b.rows + r]; if (s < 0) continue;
-          const ya = r * rh + rh * .25, yb = r * rh + rh * .65;
-          const p1 = P(face, yb, za), p2 = P(face, ya, zb);
+          const ya = r * rh + rh * .25, yb = r * rh + rh * .65; let fx = face;
+          if (yb > h0) { if (!t || za < b.z + t.za || zb > b.z + t.zb) continue; fx = f2; }
+          const p1 = P(fx, yb, za), p2 = P(fx, ya, zb);
           g.fillStyle = s === 3 ? hexA(b.tint, .6 * wa) : s === 0 ? `rgba(255,200,130,${.55 * wa})` : s === 1 ? `rgba(205,230,215,${.45 * wa})` : `rgba(130,165,255,${.35 * wa})`;
           g.fillRect(Math.min(p1[0], p2[0]), p1[1], Math.abs(p2[0] - p1[0]) || 1, Math.max(1, p2[1] - p1[1]));
+        }
+      }
+    }
+    // giant ad screen bolted across several floors, seen at an angle down the street
+    if (b.screen && wa0 > .05) {
+      const sc = b.screen, za = b.z + sc.za, zb = za + sc.len;
+      if (za > NEAR + .3) {
+        const p00 = P(face, sc.yb, za), p10 = P(face, sc.yb, zb), p01 = P(face, sc.ya, za), p11 = P(face, sc.ya, zb);
+        g.fillStyle = `rgba(6,7,9,${.95 * wa0})`; quad([p00, p10, p11, p01]);
+        const on = Math.sin(now / 2400 + b.ph) > -.85 ? 1 : .35; // the odd blank frame between ads
+        g.save(); g.globalCompositeOperation = 'lighter';
+        g.fillStyle = hexA(sc.bg, .22 * wa0 * on); quad([p00, p10, p11, p01]);
+        const mid = [P(face, sc.ya + (sc.yb - sc.ya) * .3, za), P(face, sc.ya + (sc.yb - sc.ya) * .3, zb)];
+        g.fillStyle = hexA(sc.bg, .16 * wa0 * on); quad([mid[0], mid[1], p11, p01]);
+        g.restore();
+        // the text, painted on the screen's own plane (affine fit of the projected quad)
+        const ux = (p10[0] - p00[0]) / 100, uy = (p10[1] - p00[1]) / 100, vx = (p01[0] - p00[0]) / 100, vy = (p01[1] - p00[1]) / 100;
+        if (Math.abs(p10[0] - p00[0]) > 18) {
+          g.save(); g.transform(ux, uy, vx, vy, p00[0], p00[1]); if (b.side > 0) { g.translate(100, 0); g.scale(-1, 1); } // right-hand walls run right to left on screen
+          const fs = 34; g.font = `700 ${fs}px ${CJK}`; g.textAlign = 'center'; g.textBaseline = 'middle';
+          neonText(sc.text, 50, 50, fs, sc.color, wa0 * on, 90); g.textBaseline = 'alphabetic'; g.restore();
+        }
+        g.strokeStyle = `rgba(20,22,26,${wa0})`; g.lineWidth = Math.max(1, Math.abs(p00[1] - P(face, sc.yb - .35, za)[1])); g.beginPath(); g.moveTo(p00[0], p00[1]); g.lineTo(p10[0], p10[1]); g.lineTo(p11[0], p11[1]); g.lineTo(p01[0], p01[1]); g.closePath(); g.stroke();
+      }
+    }
+    // a thin light strip up the corner and along the podium's roofline
+    if (b.strip && wa0 > .06) {
+      g.save(); g.globalCompositeOperation = 'lighter'; g.beginPath();
+      if (b.z > NEAR) { const lo = P(face, 0, z1), hi = P(face, h0, z1); g.moveTo(lo[0], lo[1]); g.lineTo(hi[0], hi[1]); }
+      const r0 = P(face, h0, z1), r1 = P(face, h0, z2); g.moveTo(r0[0], r0[1]); g.lineTo(r1[0], r1[1]);
+      if (t && b.z + t.za > NEAR) { const lo = P(f2, h0, b.z + t.za), hi = P(f2, b.h, b.z + t.za); g.moveTo(lo[0], lo[1]); g.lineTo(hi[0], hi[1]); }
+      const lw = Math.max(1, F / Math.max(z1, 2) * .1);
+      g.strokeStyle = hexA(b.strip, .16 * wa0); g.lineWidth = lw * 5; g.stroke();
+      g.strokeStyle = hexA(b.strip, .8 * wa0); g.lineWidth = lw; g.stroke(); g.restore();
+    }
+    // mast with an aircraft warning light
+    if (b.mast && wa0 > .05) {
+      const zm = b.z + (t ? (t.za + t.zb) / 2 : b.depth / 2), xm = f2 + b.side * 1.5;
+      if (zm > NEAR + 1) {
+        const lo = P(xm, b.h, zm), hi = P(xm, b.h + b.mast, zm);
+        if (hi[1] > -20) {
+          g.strokeStyle = `rgba(30,32,36,${wa0})`; g.lineWidth = Math.max(1, F / zm * .12); g.beginPath(); g.moveTo(lo[0], lo[1]); g.lineTo(hi[0], hi[1]); g.stroke();
+          const bl = Math.sin(now / 600 + b.ph) > .2 ? 1 : .15, rr = Math.max(1.5, F / zm * .25);
+          g.fillStyle = `rgba(255,50,60,${bl * Math.min(1, wa0 * 1.6)})`; g.fillRect(hi[0] - rr / 2, hi[1] - rr / 2, rr, rr);
         }
       }
     }
@@ -1734,6 +1831,19 @@ footer { position: relative; z-index: 2; text-align: center; padding: 0 16px 12p
     }
   }
 
+  function drawBridge(l, now) { // an enclosed skybridge between the towers on either side
+    const z = l.z; if (z < NEAR + 1) return;
+    const at = side => blds.find(b => b.side === side && b.z <= z && b.z + b.depth >= z + 3 && b.h0 > l.y + 3);
+    const L = at(-1), R = at(1); if (!L || !R) return;
+    const a = fogA(z), k = 1 - a; if (k < .03) return;
+    const xl = L.x, xr = R.x, y = l.y, h2 = 2.4;
+    g.fillStyle = mixFog(9, 10, 12, a); quad([P(xl, y, z), P(xr, y, z), P(xr, y, z + 3), P(xl, y, z + 3)]); // underside
+    g.fillStyle = mixFog(18, 19, 23, a); quad([P(xl, y, z), P(xr, y, z), P(xr, y + h2, z), P(xl, y + h2, z)]);
+    g.fillStyle = `rgba(255,196,130,${.32 * k})`; quad([P(xl + .5, y + .8, z), P(xr - .5, y + .8, z), P(xr - .5, y + 1.6, z), P(xl + .5, y + 1.6, z)]); // lit corridor
+    g.strokeStyle = `rgba(10,10,12,${.8 * k})`; g.lineWidth = 1; g.beginPath();
+    for (let x = xl + 1.5; x < xr; x += 1.5) { const p = P(x, y + .8, z), q = P(x, y + 1.6, z); g.moveTo(p[0], p[1]); g.lineTo(q[0], q[1]); } g.stroke();
+    g.save(); g.globalCompositeOperation = 'lighter'; g.fillStyle = `rgba(47,227,255,${.5 * k})`; quad([P(xl, y - .05, z), P(xr, y - .05, z), P(xr, y + .12, z), P(xl, y + .12, z)]); g.restore(); // light strip under it
+  }
   function drawGantry(l, now) {
     if (l.z < NEAR + .5) return;
     const a = 1 - fogA(l.z); if (a < .03) return;
