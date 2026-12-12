@@ -146,10 +146,11 @@ a { color: var(--ambient); }
 .tsig.l { left: calc(50% - 46px); } .tsig.r { right: calc(50% - 46px); }
 .tsig.on { opacity: 1; filter: drop-shadow(0 0 4px rgba(92,240,140,.7)); }
 .tsig svg { width: 100%; height: 100%; display: block; }
+@media (max-width: 800px) { .tsig.l { left: calc(50% - 40px); } .tsig.r { right: calc(50% - 40px); } .tsig { width: 11px; height: 9px; top: 7px; } }
 /* centre console: rotary gear selector and start button */
 .gearbox { position: absolute; bottom: 0; right: calc(9% + clamp(320px, 33vw, 500px) + 6px); width: clamp(72px, 6.2vw, 96px); height: 28%; z-index: 1; }
 .gearbox svg { width: 100%; height: 100%; display: block; overflow: visible; }
-.gearbox text { font: 600 7px var(--f-mono); fill: #5f5c57; text-anchor: middle; }
+.gearbox text { font: 700 8.5px var(--f-mono); fill: #5f5c57; text-anchor: middle; }
 .gearbox text.on { fill: var(--cabin); transition: fill .3s; }
 .gearbox .amb { stroke: var(--cabin); }
 @media (max-width: 1199px) { .gearbox { display: none; } }
@@ -199,7 +200,7 @@ a { color: var(--ambient); }
   position: absolute; right: 9%; bottom: 14%; width: clamp(320px, 33vw, 500px); height: 74%;
   pointer-events: auto; display: grid; grid-template-rows: auto minmax(0, 1fr);
   background: #050912; border: 1px solid rgba(232,228,220,0.140); border-radius: 4px; overflow: hidden;
-  transform: perspective(1000px) rotateY(-9deg); transform-origin: right center;
+  transform: perspective(1000px) rotateY(-9deg); transform-origin: right center; z-index: 2;
 }
 .apps { display: flex; border-bottom: 1px solid rgba(232,228,220,0.08); }
 .apps button {
@@ -705,13 +706,13 @@ footer { position: relative; z-index: 2; text-align: center; padding: 0 16px 12p
       <path d="M0 6 C 26 9, 44 34, 56 200" fill="none" stroke="rgba(232,228,220,.14)" stroke-width="1" vector-effect="non-scaling-stroke"/>
       <path class="amb" d="M0 22 C 22 25, 37 48, 46 200" fill="none" stroke-width="1.6" stroke-opacity=".75" vector-effect="non-scaling-stroke"/>
       <path class="wash" d="M0 22 C 22 25, 37 48, 46 200" fill="none" stroke-width="10" vector-effect="non-scaling-stroke"/>
-      <path d="M8 74 C 18 74, 26 80, 30 92" fill="none" stroke="#9a968e" stroke-opacity=".45" stroke-width="2.4" stroke-linecap="round" vector-effect="non-scaling-stroke"/>
+      <path d="M10 116 C 20 116, 28 122, 32 134" fill="none" stroke="#9a968e" stroke-opacity=".45" stroke-width="2.4" stroke-linecap="round" vector-effect="non-scaling-stroke"/>
       <ellipse cx="18" cy="160" rx="14" ry="22" fill="#08090b" stroke="rgba(232,228,220,.18)" stroke-dasharray="1 2" vector-effect="non-scaling-stroke"/>
       <path class="leather" d="M1000 6 C 974 9, 956 34, 944 200 L1000 200 Z"/><path d="M1000 6 C 974 9, 956 34, 944 200 L1000 200 Z" fill="url(#leatherShade)"/>
       <path d="M1000 6 C 974 9, 956 34, 944 200" fill="none" stroke="rgba(232,228,220,.14)" stroke-width="1" vector-effect="non-scaling-stroke"/>
       <path class="amb" d="M1000 22 C 978 25, 963 48, 954 200" fill="none" stroke-width="1.6" stroke-opacity=".75" vector-effect="non-scaling-stroke"/>
       <path class="wash" d="M1000 22 C 978 25, 963 48, 954 200" fill="none" stroke-width="10" vector-effect="non-scaling-stroke"/>
-      <path d="M992 74 C 982 74, 974 80, 970 92" fill="none" stroke="#9a968e" stroke-opacity=".45" stroke-width="2.4" stroke-linecap="round" vector-effect="non-scaling-stroke"/>
+      <path d="M990 116 C 980 116, 972 122, 968 134" fill="none" stroke="#9a968e" stroke-opacity=".45" stroke-width="2.4" stroke-linecap="round" vector-effect="non-scaling-stroke"/>
       <ellipse cx="982" cy="160" rx="14" ry="22" fill="#08090b" stroke="rgba(232,228,220,.18)" stroke-dasharray="1 2" vector-effect="non-scaling-stroke"/>
     </g>
     <g class="tweeter" fill="none" stroke="rgba(232,228,220,.22)" stroke-dasharray="1 2" vector-effect="non-scaling-stroke">
@@ -784,7 +785,7 @@ footer { position: relative; z-index: 2; text-align: center; padding: 0 16px 12p
       <text x="18" y="25">P</text><text x="28" y="20">R</text><text x="40" y="20">N</text><text x="50" y="25" class="on">D</text>
       <circle cx="75" cy="40" r="10" fill="#111216" stroke="#2a2c31" stroke-width="1.6"/>
       <circle class="amb" cx="75" cy="40" r="7.6" fill="none" stroke-width="1" stroke-opacity=".7"/>
-      <text x="75" y="39.4" style="font-size:3.6px;letter-spacing:.2px">ENGINE</text><text x="75" y="44" style="font-size:3.6px;letter-spacing:.2px">START</text>
+      <path class="amb" d="M75 35.5 V40 M71.6 37.4 A 4.6 4.6 0 1 0 78.4 37.4" fill="none" stroke-width="1.2" stroke-linecap="round"/>
     </svg>
   </div>
 
@@ -1740,7 +1741,7 @@ footer { position: relative; z-index: 2; text-align: center; padding: 0 16px 12p
     if (game.on) { const d = (game.dist / 900).toFixed(2) + ' km'; if (gDist.textContent !== d) gDist.textContent = d; if (gNear.textContent != game.near) gNear.textContent = game.near; const sc = fmt(game.score); if (gScore.textContent !== sc) { gScore.textContent = sc; gBest.textContent = fmt(bestScore); } }
     if (yk !== shownYoke) { shownYoke = yk; yokeEl.style.transform = yk; }
     if (sig.t > 0 || sig.lit) { // blink about 1.4 times a second
-      sig.t = Math.max(0, sig.t - dt); const lit = sig.t > 0 && (sig.t % .72) > .36;
+      sig.t = Math.max(0, sig.t - dt); const lit = sig.t > 0 && (reduce || (sig.t % .72) > .36);
       if (lit !== sig.lit) { sig.lit = lit; sigEls[sig.side].classList.toggle('on', lit); relayTick(lit); }
     }
     updateSweep();
@@ -2031,28 +2032,27 @@ footer { position: relative; z-index: 2; text-align: center; padding: 0 16px 12p
   const sweepEl = document.getElementById('sweep'); let shownSweep = '';
   function updateSweep() {
     let best = 0, col = '#000', sx = 50;
-    for (const b of blds) {
-      for (const src of [b.blade ? [b.z + b.blade.zOff, b.blade.color] : null, b.screen ? [b.z + b.screen.za + b.screen.len / 2, b.screen.bg] : null]) {
-        if (!src) continue; const [zs, c] = src;
-        if (zs < NEAR || zs > 26) continue;
-        const k = (1 - zs / 26) * (1 - fogA(zs)); if (k > best) { best = k; col = c; sx = 50 + b.side * (1 - zs / 26) * 55; }
-      }
-    }
-    const a = Math.min(.32, best * .45), key = `${col}|${a.toFixed(2)}|${sx.toFixed(0)}`;
-    if (key !== shownSweep) { shownSweep = key; sweepEl.style.setProperty('--sc', col); sweepEl.style.setProperty('--sa', a.toFixed(2)); sweepEl.style.setProperty('--sx', sx.toFixed(0) + '%'); }
+    const consider = (zs, c, side) => { if (zs < NEAR || zs > 26) return; const k = (1 - zs / 26) * (1 - fogA(zs)); if (k > best) { best = k; col = c; sx = 50 + side * (1 - zs / 26) * 55; } };
+    for (const b of blds) { if (b.blade) consider(b.z + b.blade.zOff, b.blade.color, b.side); if (b.screen) consider(b.z + b.screen.za + b.screen.len / 2, b.screen.bg, b.side); }
+    const a = Math.round(Math.min(.32, best * .45) / .03) * .03, px = Math.round(sx / 4) * 4, key = `${col}|${a.toFixed(2)}|${px}`; // coarse steps: a style write only when it visibly changes
+    if (key !== shownSweep) { shownSweep = key; sweepEl.style.setProperty('--sc', col); sweepEl.style.setProperty('--sa', a.toFixed(2)); sweepEl.style.setProperty('--sx', px + '%'); }
   }
-  let hudX = 0; const MONO = getComputedStyle(document.documentElement).getPropertyValue('--f-mono') || 'monospace';
+  let hudX = 0, hudA = 1; const cards = [...document.querySelectorAll('.chapter .inner')]; const MONO = getComputedStyle(document.documentElement).getPropertyValue('--f-mono') || 'monospace';
   function drawHud(dashTop) { // head-up display: projected onto the glass above the wheel, faint, the way the real ones look at night
     const kmh = Math.max(0, Math.min(320, Math.round(speed * 4))), parked = kmh < 1 && !game.on;
-    const x = hudX || W / 2, y = dashTop - H * (phone ? .05 : .075), fs = phone ? Math.max(18, Math.min(26, W * .065)) : Math.max(20, Math.min(40, H * .042)), a = parked ? .25 : .5;
+    const x = hudX || W / 2, y = dashTop - H * (phone ? .05 : .075), fs = phone ? Math.max(18, Math.min(26, W * .065)) : Math.max(20, Math.min(40, H * .042));
+    let covered = false; // a chapter card over the HUD: fade it out so nothing glows behind the text being read
+    if (!game.on) for (const c of cards) { const rc = c.getBoundingClientRect(); if (rc.bottom > y - fs * 1.4 && rc.top < y + fs && rc.left < x + fs * 3 && rc.right > x - fs * 3) { covered = true; break; } }
+    hudA += ((covered ? 0 : 1) - hudA) * .12; if (hudA < .02) return;
+    const a = (parked ? .25 : .5) * hudA;
     g.save(); g.globalCompositeOperation = 'lighter'; g.textBaseline = 'alphabetic';
     g.fillStyle = `rgba(150,232,255,${a})`; g.font = `600 ${fs}px ${MONO}`; g.textAlign = 'right'; g.fillText(String(kmh), x + fs * .25, y);
     g.font = `500 ${fs * .32}px ${MONO}`; g.textAlign = 'left'; g.fillStyle = `rgba(150,232,255,${a * .7})`; g.fillText('KM/H', x + fs * .4, y - fs * .05);
-    const label = game.on ? 'FREE DRIVE' : 'NEXT  ' + (nextEl.textContent || '').toUpperCase();
+    const nx = (nextEl.textContent || '').toUpperCase(), label = game.on ? 'FREE DRIVE' : nx === 'ARRIVED' ? 'ARRIVED' : 'NEXT  ' + nx;
     g.font = `500 ${fs * .34}px ${MONO}`; g.textAlign = 'center'; g.fillText(label, x, y + fs * .62);
     // turn arrow, lit while the signal blinks
     const ay = y - fs * .38, ax = x + (sig.side === 'r' ? 1 : -1) * fs * 2.1, d = sig.side === 'r' ? 1 : -1;
-    g.fillStyle = sig.lit ? 'rgba(92,240,140,.9)' : `rgba(150,232,255,${a * .25})`;
+    g.fillStyle = sig.lit ? `rgba(92,240,140,${.9 * hudA})` : `rgba(150,232,255,${a * .25})`;
     g.beginPath(); g.moveTo(ax + d * fs * .3, ay); g.lineTo(ax - d * fs * .05, ay - fs * .22); g.lineTo(ax - d * fs * .05, ay - fs * .08); g.lineTo(ax - d * fs * .3, ay - fs * .08);
     g.lineTo(ax - d * fs * .3, ay + fs * .08); g.lineTo(ax - d * fs * .05, ay + fs * .08); g.lineTo(ax - d * fs * .05, ay + fs * .22); g.closePath(); g.fill();
     g.restore();
