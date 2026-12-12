@@ -139,13 +139,14 @@ a { color: var(--ambient); }
 .aclock .sec { stroke: var(--cabin); transition: stroke .4s; }
 @media (max-width: 1199px) { .aclock { display: none; } }
 /* neon from the street sweeping over the dash as signs go by */
-.sweep { position: absolute; inset: 0; pointer-events: none; z-index: 1; mix-blend-mode: screen; opacity: var(--sa, 0);
-  background: radial-gradient(42% 150% at var(--sx, 50%) 0%, var(--sc, #000), transparent 72%); }
+.sweep { position: absolute; inset: 6% 0 0 0; -webkit-mask-image: linear-gradient(transparent, #000 16%); mask-image: linear-gradient(transparent, #000 16%); pointer-events: none; z-index: 1; mix-blend-mode: screen; opacity: var(--sa, 0);
+  background: radial-gradient(42% 150% at var(--sx, 50%) 10%, var(--sc, #000), transparent 72%); }
 /* turn signal arrows in the cluster */
 .tsig { position: absolute; top: 9px; width: 13px; height: 11px; color: #5cf08c; opacity: .14; }
 .tsig.l { left: calc(50% - 46px); } .tsig.r { right: calc(50% - 46px); }
 .tsig.on { opacity: 1; filter: drop-shadow(0 0 4px rgba(92,240,140,.7)); }
 .tsig svg { width: 100%; height: 100%; display: block; }
+@media (max-width: 720px) { .sweep { inset: 14% 0 0 0; } }
 @media (max-width: 800px) { .tsig.l { left: calc(50% - 40px); } .tsig.r { right: calc(50% - 40px); } .tsig { width: 11px; height: 9px; top: 7px; } }
 /* centre console: rotary gear selector and start button */
 .gearbox { position: absolute; bottom: 0; right: calc(9% + clamp(320px, 33vw, 500px) + 6px); width: clamp(72px, 6.2vw, 96px); height: 28%; z-index: 1; }
@@ -1265,7 +1266,7 @@ footer { position: relative; z-index: 2; text-align: center; padding: 0 16px 12p
       const a = at(roofY(pw) + R * 1.3), c = [pw, roofY(pw)], b = [pw + R * 1.5, roofY(pw + R * 1.5)];
       const d = at(h - R * 1.2), e = pil(1), k = [e[0] + R * 1.6, dashY + 2];
       const fil = (p, q, r2) => `<path d="M${f(X(p[0]))} ${f(p[1])} L${f(X(q[0]))} ${f(q[1])} L${f(X(r2[0]))} ${f(r2[1])} Q${f(X(q[0]))} ${f(q[1])} ${f(X(p[0]))} ${f(p[1])} Z" fill="#0c0d10"/>`; // the sliver between a sharp corner and a rounded one
-      let o = fil(a, c, b) + fil(d, e, k);
+      let o = fil(a, c, b) + (VW < 720 ? '' : fil(d, e, k)); // on phones the pillar is a sliver and the dash sits low: a bottom fillet there reads as a stray swoosh
       let fr = ''; for (let i = 0; i <= 40; i++) { const p = pil(i / 40); if (p[1] > dashY - 4) break; fr += (i ? 'L' : 'M') + f(X(p[0] + 7)) + ' ' + f(p[1]); } // frit dots just inside the pillar
       o += `<path d="${fr}" fill="none" stroke="rgba(0,0,0,${VW < 720 ? .35 : .55})" stroke-width="${VW < 720 ? 2 : 3}" stroke-dasharray="1.5 4.5" stroke-linecap="round"/>`;
       return o; };
@@ -2040,7 +2041,7 @@ footer { position: relative; z-index: 2; text-align: center; padding: 0 16px 12p
   let hudX = 0, hudA = 1; const cards = [...document.querySelectorAll('.chapter .inner')]; const MONO = getComputedStyle(document.documentElement).getPropertyValue('--f-mono') || 'monospace';
   function drawHud(dashTop) { // head-up display: projected onto the glass above the wheel, faint, the way the real ones look at night
     const kmh = Math.max(0, Math.min(320, Math.round(speed * 4))), parked = kmh < 1 && !game.on;
-    const x = hudX || W / 2, y = dashTop - H * (phone ? .05 : .075), fs = phone ? Math.max(18, Math.min(26, W * .065)) : Math.max(20, Math.min(40, H * .042));
+    const x = hudX || W / 2, y = dashTop + H * (phone ? -.03 : .02), fs = phone ? Math.max(18, Math.min(26, W * .065)) : Math.max(20, Math.min(40, H * .042));
     let covered = false; // a chapter card over the HUD: fade it out so nothing glows behind the text being read
     if (!game.on) for (const c of cards) { const rc = c.getBoundingClientRect(); if (rc.bottom > y - fs * 1.4 && rc.top < y + fs && rc.left < x + fs * 3 && rc.right > x - fs * 3) { covered = true; break; } }
     hudA += ((covered ? 0 : 1) - hudA) * .12; if (hudA < .02) return;
